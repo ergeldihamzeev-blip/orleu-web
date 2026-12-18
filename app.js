@@ -78,7 +78,62 @@ const field=(k,type='text',val='',attr='required',title=n(k))=>`<label>${title}$
 const form=(a,html,title=n('save'))=>`<form data-action="${a}">${html}<button class="btn">${title}</button><small role="alert"></small></form>`
 const call=localCall
 async function sync(){state=await call('state');me=state.me;cur=me?.role==='curator';render()}
-function tools(){return `<select id="lang" aria-label="Language">${join(['ҚАЗ','РУС','ENG'].map((x,i)=>`<option value="${i}" ${lang===i?'selected':''}>${x}</option>`))}</select><button class="plain" aria-label="Theme" data-a="theme">${icon(localStorage.dark==='1'?'sun':'moon')}</button>`}
+const locales=[['kk','ҚАЗ','Қазақша'],['ru','РУС','Русский'],['en','ENG','English']]
+function tools(){
+ const title=t('Тіл таңдау|Выбор языка|Choose language')
+ return `<div class="locale">
+  <button type="button" id="lang" aria-label="${title} · ${locales[lang][2]}" aria-haspopup="menu" aria-controls="languages" aria-expanded="false">
+   ${icon('globe')}<span>${locales[lang][1]}</span>${icon('caret-down')}
+  </button>
+  <div id="languages" role="menu" aria-label="${title}" hidden>
+   ${join(locales.map(([code,abbr,name],i)=>`<button type="button" lang="${code}" role="menuitemradio" tabindex="-1" aria-checked="${i===lang}" data-language="${i}">
+    <span class="lang-code" aria-hidden="true">${abbr}</span>${name}${i===lang?icon('check'):''}
+   </button>`))}
+  </div>
+ </div><button class="plain" aria-label="${t('Тақырып|Тема|Theme')}" data-a="theme">${icon(localStorage.dark==='1'?'sun':'moon')}</button>`
+}
+function languageMenu(open,index=lang){
+ const trigger=$('#lang'),menu=$('#languages')
+ if(!menu)return
+ trigger.setAttribute('aria-expanded',String(open))
+ menu.hidden=!open
+ if(!open)return
+ const rect=trigger.getBoundingClientRect()
+ const left=Math.max(12,Math.min(innerWidth-menu.offsetWidth-12,rect.left+rect.width/2-menu.offsetWidth/2))
+ menu.style.left=Math.round(left-rect.left)+'px'
+ menu.children[index].focus({preventScroll:true})
+}
+function chooseLanguage(i){
+ languageMenu(false)
+ if(i!==lang){
+  const drafts=Array.from(app.querySelectorAll('form [name]'),el=>[el.name,el.value])
+  lang=i;localStorage.lang=i;render()
+  for(const [name,value] of drafts){
+   const field=app.querySelector('form [name="'+CSS.escape(name)+'"]')
+   if(field)field.value=value
+  }
+ }
+ $('#lang').focus({preventScroll:true})
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('#lang'))return languageMenu($('#languages').hidden)
+ const option=e.target.closest('[data-language]')
+ if(option)return chooseLanguage(Number(option.dataset.language))
+ if(!e.target.closest('.locale'))languageMenu(false)
+})
+document.addEventListener('focusin',e=>{if(!e.target.closest('.locale'))languageMenu(false)})
+document.addEventListener('keydown',e=>{
+ if(!e.target.closest('.locale'))return
+ const menu=$('#languages'),i=Number(e.target.dataset.language??lang),count=locales.length
+ if(e.key==='Escape'&&!menu.hidden){
+  e.preventDefault();languageMenu(false);$('#lang').focus();return
+ }
+ const target={ArrowDown:(i+1)%count,ArrowUp:(i+count-1)%count,Home:0,End:count-1}[e.key]
+ if(target===undefined)return
+ e.preventDefault()
+ languageMenu(true,menu.hidden&&e.key.startsWith('Arrow')?lang:target)
+})
+window.addEventListener('resize',()=>{if($('#languages')?.hidden===false)languageMenu(false)})
 function auth(a){
  const users=JSON.parse(localStorage.ORLEU_v1||'{}').users||[]
  const note='<p>'+t('Деректер осы браузерде ғана сақталады. Бүркеншік ат қолдан.|Данные сохраняются только в этом браузере. Используй псевдоним.|Data stays in this browser. Use a nickname.')+'</p>'
@@ -183,8 +238,7 @@ function subject(i){
 }
 document.addEventListener('change',e=>{
  let x=e.target,v=+x.value
- if(x.id==='lang'){lang=v;localStorage.lang=v}
- else if(x.id==='cid'){cid=v;week=11}
+ if(x.id==='cid'){cid=v;week=11}
  else if(x.id==='peer')peer=v
  else if(x.id==='week')week=v
  else if(x.name==='role'){ $('#invite').hidden=x.value!=='curator';return }
