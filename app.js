@@ -219,16 +219,69 @@ const reviews=[
 const stories=()=>t('Пікірлер|Отзывы|Reviews')
 function reviewCards(){return `<section id="stories"><h2>${stories()}</h2><p>${t('Оқу жобасына арналған ойдан құрастырылған пікірлер мен ұпайлар.|Персонажи, отзывы и баллы вымышлены для учебного проекта.|Fictional students, quotes and scores for a design project.')}</p><div class="stories">${join(reviews.map(([name,a,b,x,y,q],i)=>`<article class="review motion"><div><div class="portrait" style="background-position:${i%3*50}% ${i>2?100:0}%"></div><div><b>${name}</b><small>${sub(a)} + ${sub(b)}</small></div></div><p>«${t(q)}»</p><small>${t('Бастапқы ұпай → нәтиже|Старт → результат|Start → result')}</small><h3>${x} → <em data-count="${y}">${y}</em></h3><div class="gain" style="--from:${x/1.4}%;--to:${y/1.4}%"></div></article>`))}</div></section>`}
 const terms=()=>`<h3>${price} ${t('/ 4 апта|/ 4 недели|/ 4 weeks')}</h3><p>${t('6 оқу айы · 6 төлем|6 учебных месяцев · 6 платежей|6 study months · 6 payments')} · <b>330 000 ₸</b></p>`
-function landing(){return `<div class="wrap"><header>${logo}<nav><a href="#catalog">${n('catalog')}</a><a href="#stories">${stories()}</a><a href="#price">${n('price')}</a><a href="#faq">${n('faq')}</a></nav><div class="actions">${tools()}${B('login','plain')}${B('register')}</div></header>
+const perks=[
+ ['path','Жеке оқу жоспары|Личный план обучения|Personal study plan','Өз пәндеріңді таңдап, апта сайынғы тапсырмаларды орында.|Выбери свои предметы и двигайся по недельному плану.|Choose your subjects and follow a weekly plan.'],
+ ['chart-line-up','Апталық прогресс|Прогресс по неделям|Weekly progress','Апта сайын қанша тапсырма орындағаныңды салыстыр.|Сравнивай, сколько заданий ты выполнил за каждую неделю.|Compare your completed assignments week by week.'],
+ ['chats-circle','Куратормен жұмыс|Работа с куратором|Curator support','Кураторға сұрақ қойып, үй тапсырмасына пікір ал.|Задавай вопросы в чате и получай комментарии к домашним заданиям.|Ask questions in chat and get feedback on your homework.'],
+ ['books','Оқу материалдары|Учебные материалы|Study materials','Кез келген пәннің бейнесабағын тіркелмей көр.|Открой видео и конспекты по любому предмету без регистрации.|Watch lessons and read notes for any subject without signing up.'],
+ ['target','Қатемен жұмыс|Разбор ошибок|Mistake review','Қиын сұрақтарға қайта оралып, дұрыс жауапты тексер.|Вернись к сложным вопросам и сравни свои ответы с правильными.|Revisit tricky questions and check the correct answers.'],
+ ['calendar-check','Бәрі жоспар бойынша|Всё по плану|Stay on track','Бес пәннің де тапсырма мерзімін күнтізбеден қара.|Проверяй сроки заданий в календаре каждого из пяти предметов.|Check upcoming deadlines in each of your five subjects.'],
+ ['timer','Өз қарқыныңмен|В своём темпе|At your own pace','Сабақты қайталап, таймермен сынақ тестін тапсыр.|Пересматривай уроки и тренируйся на тестах с таймером.|Replay lessons and practise with timed tests.']
+]
+const benefitTitle=()=>t('Артықшылықтар|Преимущества|Benefits')
+function ribbon(html,cls){
+ return `<div class="ribbon ${cls}"><div class="belt"><div>${html}</div><div aria-hidden="true">${html}</div></div></div>`
+}
+function overview(){
+ const steps=[['play-circle','Бейнесабақтар|Теория в видео|Video lessons'],['calendar-dots','Икемді кесте|Гибкое расписание|Flexible schedule'],['laptop','Онлайн практика|Практика онлайн|Online practice'],['devices','Кез келген құрылғыда|На любом устройстве|On any device']]
+ return `${ribbon(join(subjects.map((s,i)=>`<span style="--tone:${accents[i]}">${icon(symbols[i])}${t(s)}</span>`)),'subjectsLine')}
+ <section class="overview motion"><div><h2>${t('Дайындыққа қажеттінің бәрі |Всё для подготовки |Everything you need ')}<em>${t('бір жерде|в одном месте|in one place')}</em></h2>
+ ${join(steps.map(([ic,title],i)=>`<div style="--d:${i*90}ms">${icon(ic)}${t(title)}</div>`))}</div>
+ <div class="learnPhoto"><img src="learning.jpg" alt="${t('Ноутбукпен оқып отырған оқушы|Ученица занимается за ноутбуком|Student studying on a laptop')}"></div></section>
+ <section id="benefits"><div class="row"><h2>${benefitTitle()}</h2><button class="plain" data-a="pauseMotion" aria-label="${t('Қозғалысты тоқтату|Приостановить движение|Pause motion')}" aria-pressed="false">${icon('pause')}</button></div>
+ ${ribbon(join(perks.map(([ic,title,body],i)=>`<article><div>${icon(ic)}<b>0${i+1}</b></div><h3>${t(title)}</h3><p>${t(body)}</p></article>`)),'perkLine')}</section>`
+}
+const janStart=Date.parse('2027-01-10T00:00:00+05:00')
+function janClock(){
+ return `<section class="jan"><div><a href="https://www.gov.kz/org/sci/press/news/details/1352540?lang=${['kk','ru','en'][lang]}" target="_blank" rel="noopener">${icon('calendar-blank')}10.01.2027 — 10.02.2027 ${icon('arrow-up-right')}</a>
+ <h2>${t('Қаңтар ҰБТ-сына дейін|До январского ЕНТ|Until the January UNT')}</h2></div>
+ <div class="digits" role="timer">${join(['Күн|Дни|Days','Сағат|Часы|Hours','Минут|Минуты|Minutes','Секунд|Секунды|Seconds'].map(x=>`<div><b>00</b>${t(x)}</div>`))}</div></section>`
+}
+function updateJan(){
+ const el=$('.jan .digits')
+ if(!el)return
+ const left=Math.ceil((janStart-Date.now())/1000)
+ if(left<=0){
+ $('.jan h2').textContent=t('Қаңтар ҰБТ-сы|Январское ЕНТ|January UNT')
+ el.outerHTML='<h3>'+(Date.now()<Date.parse('2027-02-11T00:00:00+05:00')?t('Тестілеу жүріп жатыр|Тестирование идёт|Testing in progress'):t('Тестілеу аяқталды|Тестирование завершено|Testing has ended'))+'</h3>'
+ return
+ }
+ el.querySelectorAll('b').forEach((b,i)=>{
+ const s=String(Math.floor(left/[86400,3600,60,1][i])%[Infinity,24,60,60][i]).padStart(2,'0')
+ if(b.textContent!==s){
+ b.textContent=s
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)b.animate([{opacity:.45,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],270)
+ }
+ })
+}
+function contacts(){
+ return `<footer class="contacts"><div>${logo}<small>© ORLEU 2026</small></div>
+ <div><small>${t('Мекенжай|Адрес|Address')}</small><a href="https://www.google.com/maps/search/?api=1&query=Almaty%20Raiymbek%20481%2F1" target="_blank" rel="noopener">${t('Алматы, Райымбек даңғылы, 481/1|Алматы, пр. Райымбека, 481/1|481/1 Raiymbek Ave, Almaty')} ${icon('arrow-up-right')}</a></div>
+ <div><small>${t('Телефон|Телефон|Phone')}</small><a href="tel:+77769681937">+7 776 968 19 37</a></div>
+ <div><small>${t('Әлеуметтік желілер|Социальные сети|Social media')}</small><div class="actions">${join(['Instagram','WhatsApp','Telegram'].map(x=>`<a aria-label="${x}" title="${x}" href="https://orleu.invalid/${x}" target="_blank" rel="noopener">${icon(x.toLowerCase()+'-logo')}</a>`))}</div></div></footer>`
+}
+
+function landing(){return `<div class="wrap"><header>${logo}<nav><a href="#benefits">${benefitTitle()}</a><a href="#catalog">${n('catalog')}</a><a href="#stories">${stories()}</a><a href="#price">${n('price')}</a><a href="#faq">${n('faq')}</a></nav><div class="actions">${tools()}${B('login','plain')}${B('register')}</div></header>
  <section class="launch"><div class="pitch"><span>${icon('graduation-cap')} ORLEU / ${t('ҰБТ|ЕНТ|UNT')} 2027</span>
  <h1>${t('Бес пән.|Пять предметов.|Five subjects.')}<br><span>${t('Бір мақсат.|Одна цель.|One goal.')}</span></h1>
  <p>${t('ҰБТ-ға дайындал. Екі бейіндік пәнді таңда, сабақтарды көр және сынақ тесттерімен біліміңді тексер.|Готовься к ЕНТ. Выбери два профильных предмета, смотри уроки и проверяй себя на пробных тестах.|Prepare for the UNT. Pick two profile subjects, watch lessons and take practice tests.')}</p>
  <div class="actions"><a class="white" href="#catalog">${chooseText()} ${arr}</a>${btn('sample:3',icon('play-circle')+t('Сабақты көру|Смотреть урок|Watch lesson'),'watch')}</div></div>${orbit()}</section>
+ ${overview()}
  <section id="catalog"><h2>${t('Пәндер каталогы|Каталог предметов|Subject catalog')}</h2>${catalog()}</section>
- ${reviewCards()}
+ ${reviewCards()}${janClock()}
  <section id="price" class="motion"><div><h2>${t('5 пән бойынша толық курс|Полный курс по 5 предметам|Full course in 5 subjects')}</h2><div class="periods">${join(Array.from({length:6},(_,i)=>`<span style="--d:${i*110}ms">0${i+1}</span>`))}</div></div><div>${terms()}${B('buy')}</div></section>
 
-<section id="faq"><h2>${n('faq')}</h2>${join([['Курс қашан ашылады?|Когда откроется курс?|When can I start?','Тапсырысты рәсімде. Төлемді куратор растаған соң курс ашылады.|Оформи заказ. После подтверждения оплаты куратором курс появится в кабинете.|Order a course. It opens when your curator confirms payment.'],['Сабақтар қай тілде?|На каком языке уроки?|What language are lessons in?','Сабақтар қазақ тілінде. Интерфейс үш тілде.|Уроки на казахском. Интерфейс доступен на трёх языках.|Lessons are in Kazakh. The interface supports three languages.'],['Нәтижені қайдан көремін?|Где мои результаты?|Where are my results?','Талдау бөлімінде апталық нәтижелер бар.|Открой аналитику и выбери неделю.|Open Analytics and select a week.']].map(([q,a])=>`<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`))}</section><footer>${logo} © 2026 ${B('login','link')}</footer></div>`}
+<section id="faq"><h2>${n('faq')}</h2>${join([['Курс қашан ашылады?|Когда откроется курс?|When can I start?','Тапсырысты рәсімде. Төлемді куратор растаған соң курс ашылады.|Оформи заказ. После подтверждения оплаты куратором курс появится в кабинете.|Order a course. It opens when your curator confirms payment.'],['Сабақтар қай тілде?|На каком языке уроки?|What language are lessons in?','Сабақтар қазақ тілінде. Интерфейс үш тілде.|Уроки на казахском. Интерфейс доступен на трёх языках.|Lessons are in Kazakh. The interface supports three languages.'],['Нәтижені қайдан көремін?|Где мои результаты?|Where are my results?','Талдау бөлімінде апталық нәтижелер бар.|Открой аналитику и выбери неделю.|Open Analytics and select a week.']].map(([q,a])=>`<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`))}</section>${contacts()}</div>`}
 const menu={home:'house',courses:'books',groups:'users-three',students:'users',calendar:'calendar',tasks:'notebook',test:'exam',mock:'timer',errors:'target',review:'checks',orders:'shopping-cart',stats:'chart-bar',rank:'trophy',awards:'medal',chat:'chats',news:'bell',ai:'sparkle',profile:'user',exit:'sign-out'}
 const progress=p=>`<div class="track"><div style="width:${p}%"></div></div>`,pct=(a,b)=>b?Math.round(100*a/b):0
 const mine=(l,u=me.id)=>work.find(w=>w.uid===u&&w.lid===l.id),lesson=id=>ls.find(l=>l.id===+id),person=id=>esc(people.find(p=>p.id===id)?.name),own=()=>work.filter(w=>w.uid===me.id)
@@ -274,7 +327,7 @@ function content(){
 function studentList(a){return list(a.map(x=>{let r=stats(x.id);return item('student:'+x.id,esc(x.name),r.done+' / '+r.total,pct(r.done,r.total)+'%','user')}))}
 function render(){
  document.documentElement.lang=['kk','ru','en'][lang];document.body.className=localStorage.dark==='1'?'dark':''
- chartObserver.disconnect();if(!me){app.innerHTML=landing();document.querySelectorAll('.motion').forEach(x=>chartObserver.observe(x));return}
+ chartObserver.disconnect();if(!me){app.classList.remove('paused');app.innerHTML=landing();updateJan();document.querySelectorAll('.motion').forEach(x=>chartObserver.observe(x));return}
  document.body.classList.add('desk')
  c=state.courses.find(x=>x.id===cid)||state.courses[0];cid=c?.id||0;ls=c?.lessons||[];work=c?.work||[];people=c?.people||[]
  if(!ls.some(l=>l.month*10+l.week===week))week=ls.length?ls[0].month*10+ls[0].week:11
@@ -304,6 +357,7 @@ function show(l){
  modal(esc(l.title),body);tick()
 }
 function tick(){
+ updateJan()
  const k=$('#count'),m=$('#timer')
  if(k){let d=Math.max(0,(Date.parse(state.exam)-Date.now())/1000);k.textContent=Math.floor(d/86400)+t(' күн | дн. | d ')+new Date(d*1000).toISOString().slice(11,19)}
  if(m&&dlg.open){let d=Math.max(0,+m.dataset.end-Date.now());m.textContent=new Date(d).toISOString().slice(14,19);if(!d&&!m.dataset.sent){m.dataset.sent=1;m.closest('form').requestSubmit()}}
@@ -355,6 +409,14 @@ document.addEventListener('click',async e=>{
  e.preventDefault()
  const [a,id,u]=el.dataset.a.split(':'),i=+id
  try{
+ if(a==='pauseMotion'){
+ const paused=app.classList.toggle('paused')
+ el.innerHTML=icon(paused?'play':'pause')
+ el.setAttribute('aria-pressed',paused)
+ el.setAttribute('aria-label',paused?t('Жалғастыру|Продолжить движение|Resume motion'):t('Тоқтату|Приостановить движение|Pause motion'))
+ return
+ }
+ if(a==='home'&&!me){window.scrollTo(0,0);return}
  if(a==='close'){pending=0;return dlg.close()}
  if(a==='theme'){localStorage.dark=localStorage.dark==='1'?'0':'1';return render()}
  if(a==='login'||a==='register')return auth(a)

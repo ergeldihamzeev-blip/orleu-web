@@ -116,3 +116,54 @@ dialog:has(.selector){width:min(1050px,96vw)}dialog:has(iframe){width:min(1240px
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after,*::before{animation:none!important;transition:none!important}}
 .selector:not(:has(.tiles:nth-of-type(2) .picked)) .dock{position:static}
 @media(max-width:520px){.wrap>header .actions>.btn{display:none}.wrap>header .actions>.plain{font-size:14px}.wrap>header .actions{gap:7px}}
+
+/* Preparation and January intake */
+.logo svg{transition:transform .65s cubic-bezier(.18,.89,.24,1.34);overflow:hidden}
+.logo:is(:hover,:focus-visible) svg{transform:rotate(-15deg) scale(1.13)}
+.logo:is(:hover,:focus-visible) path{animation:liftArrow .78s cubic-bezier(.55,0,.25,1)}
+@keyframes liftArrow{38%{transform:translate(24px,-24px);opacity:0}39%{transform:translate(-24px,24px);opacity:0}100%{opacity:1;transform:none}}
+.wrap .launch{margin-bottom:28px}
+.ribbon{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4% 96%,transparent)}
+.belt,.belt>div{display:flex;width:max-content}.belt{animation:runningLine 75s linear infinite}
+.belt>div{gap:16px;padding-right:16px}
+@keyframes runningLine{to{transform:translateX(-50%)}}
+.subjectsLine{margin-bottom:clamp(48px,7vw,100px)}
+.subjectsLine span{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:570;padding:12px 20px;background:color-mix(in srgb,var(--tone) 9%,var(--paper));border-radius:40px}
+.subjectsLine i.ph{color:var(--tone);font-size:24px}
+.dark .subjectsLine i{filter:brightness(1.45)}
+.overview{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center}
+.overview h2,#benefits h2{font-size:clamp(34px,4.1vw,56px);letter-spacing:-.055em;line-height:1.06}
+.overview h2{margin-bottom:6%}
+.overview>div:first-child>div{display:flex;align-items:center;gap:18px;padding:3% 0;font-size:clamp(17px,1.6vw,23px);font-weight:560;letter-spacing:-.03em;border-bottom:1px solid var(--line)}
+.overview.drawn>div:first-child>div{animation:rise .65s var(--d) both}
+.overview i.ph,.perkLine i.ph{display:grid;place-items:center;background:var(--tint);color:var(--blue);width:46px;height:46px;border-radius:15px;font-size:25px}
+.learnPhoto{border-radius:32px;overflow:hidden;aspect-ratio:1;background:var(--soft)}
+.learnPhoto img{width:100%;height:100%;display:block;object-fit:cover;animation:zoom 14s ease-in-out infinite alternate}
+#benefits .row{margin-bottom:28px}
+#benefits button{background:var(--tint);color:var(--blue);border-radius:50%;padding:13px}
+.perkLine{mask-image:linear-gradient(90deg,#000 94%,transparent)}
+.perkLine .belt{animation-duration:58s}
+.perkLine article{width:clamp(310px,30vw,388px);border-radius:26px;padding:28px;background:var(--soft);border:1px solid var(--line)}
+.perkLine article>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:42px}
+.perkLine b{font-size:28px;font-weight:550;color:var(--blue);letter-spacing:-.07em}
+.perkLine p{font-size:16px;margin:12px 0 0}
+.perkLine article:nth-child(3n+1){background:radial-gradient(ellipse at 110% 0,#729bff,transparent 62%),linear-gradient(135deg,#1038ca,#195bff);border-color:transparent;color:white}
+.perkLine article:nth-child(3n+1) :is(b,p){color:white}
+.perkLine article:nth-child(3n+1) i{background:#ffffff24;color:white}
+.perkLine article:nth-child(3n+2){background:color-mix(in srgb,#66f8c9 16%,var(--paper))}
+.paused .belt,.paused .learnPhoto img{animation-play-state:paused}
+.jan,.contacts{background:#081842;color:#fff;border-radius:32px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:5%}
+.jan{background:repeating-radial-gradient(ellipse at 90% 180%,transparent 0 21px,#c0eaff15 22px,transparent 23px),linear-gradient(114deg,#071640 10%,#143aa8 65%,#2065fc)}
+.jan a{color:#9dffe0;margin-bottom:16px;font-size:14px}.jan h2{max-width:420px}
+.digits{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:53%;flex-shrink:0}
+.digits div{display:grid;gap:5px;text-align:center;background:#ffffff13;border:1px solid #ffffff42;border-radius:20px;padding:18px 0;color:#e2ecff;font-size:14px}
+.digits b{font-size:clamp(35px,4.5vw,66px);color:white;font-variant-numeric:tabular-nums;letter-spacing:-.065em;line-height:1.1;font-weight:610}
+.contacts{flex-wrap:wrap;margin-bottom:26px;padding:4%;align-items:flex-start}
+.contacts small{color:#bbcbec;margin-bottom:12px}.contacts .logo{margin-bottom:12px}.contacts .logo svg,.contacts a:hover{color:#a4ffdc}
+.contacts .actions a{padding:10px;border-radius:14px;background:#ffffff16}
+@media(max-width:1150px){.wrap>header nav{gap:14px;font-size:13px}.contacts{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.overview{grid-template-columns:1fr;gap:24px}.learnPhoto{aspect-ratio:1.22}.learnPhoto img{object-position:center 42%}.jan{display:grid;gap:20px;padding:24px 5%}.digits{width:100%;gap:5px}.digits div{font-size:11px;border-radius:12px;padding:12px 0}.jan a{margin-bottom:10px;font-size:12px}.jan h2{max-width:none}.jan,.contacts,.learnPhoto{border-radius:22px}.subjectsLine span{padding:9px 14px;font-size:14px}.perkLine article{width:min(80vw,330px);padding:21px}.perkLine h3{font-size:21px}.perkLine p{font-size:15px}.perkLine article>div{margin-bottom:28px}#benefits h2{font-size:clamp(22px,6.7vw,34px)}#benefits button{padding:9px}.overview h2{font-size:clamp(30px,8vw,42px)}}
+@media(max-width:570px){.contacts{grid-template-columns:1fr;padding:24px}.contacts small{margin-bottom:5px}.digits b{font-size:8vw}.overview i.ph{width:39px;height:39px;font-size:21px}}
+@media(prefers-reduced-motion:reduce){.ribbon,.paused .ribbon{overflow:auto;mask-image:none}.belt>div[aria-hidden],#benefits button{display:none}.logo:hover svg{transform:none}}
+
+.overview h2 em{display:block}.perkLine{mask-image:linear-gradient(90deg,transparent,#000 3% 96%,transparent)}
