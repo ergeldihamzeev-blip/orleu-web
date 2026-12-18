@@ -309,13 +309,16 @@ function tick(){
  if(m&&dlg.open){let d=Math.max(0,+m.dataset.end-Date.now());m.textContent=new Date(d).toISOString().slice(14,19);if(!d&&!m.dataset.sent){m.dataset.sent=1;m.closest('form').requestSubmit()}}
 }
 setInterval(tick,1000)
+const externalOnly=new Set(["yI_K7vVdOsc","6fYbZZYHjbY","qqgo55sR_mc","1xjEPZHbeYI"])
 function player(url){
  const id=url?.match(/^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/)?.[1]
+ if(externalOnly.has(id))return `<div class="panel"><h3>JUZ40 ONLINE</h3><p>${t('Бұл сабақ тек YouTube сайтында ашылады.|Правообладатель разрешил просмотр этого урока только на YouTube.|The rights holder only allows playback on YouTube.')}</p><a href="${url}" target="_blank" rel="noopener" class="btn">${icon('youtube-logo')} YouTube ↗</a></div>`
  if(!id)return url?`<a class="link" target="_blank" rel="noopener" href="${esc(url)}">${n('open')} ↗</a>`:''
  return `<iframe title="JUZ40 ONLINE" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><a class="link" target="_blank" rel="noopener" href="${url}">JUZ40 ONLINE · YouTube ↗</a>`
 }
-function sample(i,j=0){
- modal(sub(i),player('https://www.youtube.com/watch?v='+clips[i-1][j])+`<div class="actions">${join(clips[i-1].map((_,k)=>btn('sample:'+i+':'+k,icon('play-circle')+(k+1),j===k?'btn':'plain')))}</div><h3>${t('Конспектілер|Конспекты|Study notes')}</h3>${join(samples[i-1].map(([title,body])=>`<details><summary>${esc(title)}</summary><p class="text">${esc(body)}</p></details>`))}${me?B('buy','link'):''}`)
+function sample(i,j){
+ if(j===undefined)j=Math.max(0,clips[i-1].findIndex(id=>!externalOnly.has(id)))
+ modal(sub(i),player('https://www.youtube.com/watch?v='+clips[i-1][j])+`<div class="actions">${join(clips[i-1].map((_,k)=>btn('sample:'+i+':'+k,icon(externalOnly.has(clips[i-1][k])?'arrow-square-out':'play-circle')+(k+1),j===k?'btn':'plain')))}</div><h3>${t('Конспектілер|Конспекты|Study notes')}</h3>${join(samples[i-1].map(([title,body])=>`<details><summary>${esc(title)}</summary><p class="text">${esc(body)}</p></details>`))}${me?B('buy','link'):''}`)
  dlg.scrollTop=0
 }
 function subject(){
@@ -356,7 +359,7 @@ document.addEventListener('click',async e=>{
  if(a==='theme'){localStorage.dark=localStorage.dark==='1'?'0':'1';return render()}
  if(a==='login'||a==='register')return auth(a)
  if(a!=='menu')$('aside')?.classList.remove('visible');if(a==='menu')return $('aside').classList.toggle('visible')
- if(a==='sample')return sample(i,+u||0)
+ if(a==='sample')return sample(i,u===undefined?undefined:+u)
  if(a==='pick'&&el.disabled)return
  if(a==='pick')return updatePair(chosen.includes(i)?chosen.filter(x=>x!==i):[...chosen,i])
  if(a==='resetPair')return updatePair([])
