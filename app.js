@@ -252,11 +252,20 @@ function weekControls(){
  const ws=[...new Set(ls.filter(l=>l.month===Math.floor(week/10)).map(l=>l.week))].sort()
  return `<div class="periodPick"><select id="mo">${months.map(m=>`<option value="${m}" ${m===Math.floor(week/10)?'selected':''}>${m} · ${n('month')}</option>`).join('')}</select><div class="switcher">${ws.map(w=>btn('wk:'+w,w+' '+n('week'),week%10===w?'selected':'')).join('')}</div></div>`
 }
+function coursePercent(g){
+ const lessons=new Set(g.lessons.map(l=>l.id))
+ const members=new Set(cur?g.people.map(p=>p.id):[me.id])
+ const done=new Set()
+ for(const w of g.work){
+  if(members.has(w.uid)&&lessons.has(w.lid))done.add(w.uid+':'+w.lid)
+ }
+ return pct(done.size,lessons.size*members.size)
+}
 function courseCards(){
  const controls=cur?B('create'):B('join','plain')+(localMode&&me.id===2?btn('buy',chooseText()):B('buy'))
  return `<div class="row"><h2>${n(cur?'groups':'courses')}</h2><div class="actions">${controls}</div></div>${!cur?join(state.orders.filter(o=>!o.status).map(o=>panel(packName(o)+' · '+n('wait')))):''}
  <div class="courseGrid">${join(state.courses.map(g=>{
- const id=(g.sid||g.id)-1,done=pct(g.work.length,g.lessons.length*(cur?g.people.length:1))
+ const id=(g.sid||g.id)-1,done=coursePercent(g)
  return btn('course:'+g.id,`<span class="cover" style="--tone:${accents[id]||'#315eff'}">${icon(symbols[id]||'book-open')}${arr}</span><span class="ccText">${courseName(g)}<small>${g.arch?n('archive'):cur?g.people.length+' · '+n('students'):esc(g.teacher)} · ${done}%</small>${progress(done)}</span>`,'courseCard')
  }))}</div>`
 }
@@ -712,6 +721,14 @@ function examTick(){
  if($('#untTime'))$('#untTime').textContent=new Date(r.end-Date.now()).toISOString().slice(11,19)
 }
 
+// Reload starts at the top. Keep direct links to sections on normal navigation.
+if(performance.getEntriesByType('navigation')[0]?.type==='reload'){
+ history.scrollRestoration='manual'
+ if(['#benefits','#catalog','#stories','#price','#faq'].includes(location.hash)){
+  history.replaceState(history.state,'',location.href.split('#')[0])
+ }
+ window.addEventListener('pageshow',()=>window.scrollTo({top:0,behavior:'instant'}),{once:true})
+}
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('dialog')
 let lang=Number(localStorage.lang||0),state={},tab='home',cid=0,c,cur,me,ls=[],work=[],people=[],week=1,peer=0,pending=0,toastTimer
 const t=s=>s?.split('|')[lang]??s??'',esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
