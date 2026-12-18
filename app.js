@@ -142,15 +142,37 @@ function auth(a){
  modal(n(a),note+(a==='login'?choices:form('register',field('name','text','','required minlength=2 maxlength=45',t('Бүркеншік ат|Псевдоним|Nickname')),n(a)))+B(a==='register'?'login':'register','link'))
 }
 const arr=icon('arrow-right'),price='14 900 ₸',sub=i=>t(subjects[i-1]),catalog=()=>`<div class="grid">${join(subjects.map((s,i)=>btn('subject:'+ (i+1),`<span>${t(s)}</span>${i<2?arr:icon('clock')}`,'item')))}</div>`
+function courseFigures(){
+ const parts=[['Тесттер|Тесты|Tests',10],['Теория|Теория|Theory',4],['Бейнесабақтар|Видеоуроки|Videos',4],['Үй жұмысы|Домашние задания|Homework',4]]
+ const weeks=[5,5,5,7],total=weeks.reduce((a,b)=>a+b)
+ let offset=0
+ return `<section class="figures" id="plan">
+ <h2>${t('Курс бағдарламасы|Программа курса|Course outline')}</h2>
+ <div class="chart-grid">
+ <figure><figcaption>${t('Сабақ түрлері|Виды занятий|Activity types')}</figcaption>
+ <div class="breakdown"><div class="donut"><svg viewBox="0 0 120 120" aria-hidden="true">${join(parts.map(([,value],i)=>{
+ const size=value*100/total
+ const ring=`<circle cx="60" cy="60" r="51" pathLength="100" stroke="var(--series${i})" stroke-dasharray="${size-0.9} 100" stroke-dashoffset="-${offset}" style="--i:${i}"/>`
+ offset+=size;return ring
+ }))}</svg><div><b>${total}</b>${t('сабақ|занятия|activities')}</div></div>
+ <div class="legend">${join(parts.map(([name,value],i)=>`<div><span style="background:var(--series${i})"></span>${t(name)}<b>${value}</b></div>`))}</div></div></figure>
+ <figure><figcaption>${t('Апта бойынша сабақ саны|Занятий по неделям|Activities per week')}</figcaption>
+ <div class="week-chart">${join(weeks.map((v,i)=>`<div><div class="stick" style="--i:${i};height:${v*11}%"><b>${v}</b></div><small>${lang===0?(i+1)+'-апта':t('Апта|Неделя|Week')+' '+(i+1)}</small></div>`))}</div>
+ <p>${t('4-аптада айлық тест пен сынақ ҰБТ қосылады.|На четвёртой неделе добавятся месячный тест и пробное ЕНТ.|Week four adds a monthly test and a practice UNT.')}</p></figure>
+ </div></section>`
+}
+const chartObserver=new IntersectionObserver(entries=>entries.forEach(e=>{
+ if(e.isIntersecting){e.target.classList.add('drawn');chartObserver.unobserve(e.target)}
+}),{threshold:.18})
 function landing(){return `<div class="wrap"><header>${logo}<nav>${join(['catalog','about','price','faq'].map(k=>`<a href="#${k}">${n(k)}</a>`))}</nav><div class="actions">${tools()}${B('login','plain')}${B('register')}</div></header>
 <section class="hero"><div><strong>${icon('graduation-cap')} ${t('ҰБТ 2027 · Онлайн дайындық|ЕНТ 2027 · Онлайн-подготовка|UNT 2027 · Online preparation')}</strong>
 <h1>${t('ҰБТ-ға дайындық|Подготовка к ЕНТ|Prepare for the UNT')}<br><em>${t('өз қарқыныңмен|в твоём темпе|at your own pace')}</em></h1>
 <p>${t('Бейнесабақтарды көр, есептер шығар және куратормен бірге қателеріңді талда.|Смотри видеоуроки, решай задачи и разбирай ошибки вместе с куратором.|Watch lessons, solve problems and review mistakes with your curator.')}</p>
 <div class="actions">${btn('register',t('Оқуды бастау|Начать учиться|Get started')+arr)}${btn('preview',label('Сабақты көру|Смотреть урок|Watch lesson','play-circle'),'plain')}</div></div>
-<div class="art"><img src="cap.jpg" alt="ORLEU"></div></section>
+<div class="art"><div class="orbit"></div><img src="cap.jpg" alt=""><div class="float-tag duration">${icon('calendar')}<span>4 ${t('апта|недели|weeks')}</span></div><div class="float-tag practice">${icon('timer')}<div><small>${n('mock')}</small><b>12 ${t('сұрақ|вопросов|questions')} · 18 ${t('мин|мин|min')}</b></div></div></div></section>
 <section id="catalog"><div class="row"><h2>${t('Пәнді таңда|Выбери предмет|Choose a subject')}</h2>${btn('all',t('Барлық пәндер|Все предметы|All subjects')+arr,'link')}</div>
-<div class="duo">${join([1,2].map(i=>`<article class="subject s${i}" data-a="subject:${i}"><div><small>04 ${t('апта|недели|weeks')} · 22 ${t('сабақ|занятия|lessons')}</small><h3>${sub(i)}</h3>${btn('subject:'+i,n('open')+arr,'white')}</div><b>${i===1?'&lt;/&gt;':'π'}</b></article>`))}</div></section>
-<section class="duo" id="about"><div class="photo"><img src="study.jpg" alt="ORLEU"></div><div><h2>${n('about')}</h2>${join(['Тақырыпты бейнесабақ пен мысал арқылы түсін.|Изучи тему по видео и примеру.|Study a video and an example.','Квизден өтіп, үй жұмысын жібер.|Пройди квиз и отправь домашнюю работу.|Take a quiz and submit homework.','Куратордың пікірін оқып, қатеңді талда.|Прочитай отзыв куратора и разбери ошибки.|Review your mistakes with curator feedback.'].map((v,i)=>`<p class="step"><em>0${i+1}</em> ${t(v)}</p>`))}</div></section>
+<div class="duo">${join([1,2].map(i=>`<article class="subject s${i}" data-a="subject:${i}"><div><small>04 ${t('апта|недели|weeks')} · 22 ${t('сабақ|занятия|lessons')}</small><h3>${sub(i)}</h3>${btn('subject:'+i,n('open')+arr,'white')}</div><svg class="contours" viewBox="0 0 420 240" aria-hidden="true">${join(Array.from({length:14},(_,k)=>`<ellipse cx="322" cy="130" rx="${83+k*14}" ry="${54+k*10}" transform="rotate(-30 322 130)"/>`))}</svg><b>${i===1?'&lt;/&gt;':'π'}</b></article>`))}</div></section>
+${courseFigures()}<section class="duo" id="about"><div class="photo"><img src="study.jpg" alt="ORLEU"></div><div><h2>${n('about')}</h2>${join(['Тақырыпты бейнесабақ пен мысал арқылы түсін.|Изучи тему по видео и примеру.|Study a video and an example.','Квизден өтіп, үй жұмысын жібер.|Пройди квиз и отправь домашнюю работу.|Take a quiz and submit homework.','Куратордың пікірін оқып, қатеңді талда.|Прочитай отзыв куратора и разбери ошибки.|Review your mistakes with curator feedback.'].map((v,i)=>`<p class="step"><em>0${i+1}</em> ${t(v)}</p>`))}</div></section>
 <section id="price" class="panel row"><div><h2>${price}</h2>${t('Бір пәннің толық курсы · 4 апта|Полный курс по одному предмету · 4 недели|One full subject course · 4 weeks')}</div>${B('buy')}</section>
 <section id="faq"><h2>${n('faq')}</h2>${join([['Курс қашан ашылады?|Когда откроется курс?|When can I start?','Тапсырысты рәсімде. Төлемді куратор растаған соң курс ашылады.|Оформи заказ. После подтверждения оплаты куратором курс появится в кабинете.|Order a course. It opens when your curator confirms payment.'],['Сабақтар қай тілде?|На каком языке уроки?|What language are lessons in?','Сабақтар қазақ тілінде. Интерфейс үш тілде.|Уроки на казахском. Интерфейс доступен на трёх языках.|Lessons are in Kazakh. The interface supports three languages.'],['Нәтижені қайдан көремін?|Где мои результаты?|Where are my results?','Талдау бөлімінде апталық нәтижелер бар.|Открой аналитику и выбери неделю.|Open Analytics and select a week.']].map(([q,a])=>`<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`))}</section><footer>${logo} © 2026 ${B('login','link')}</footer></div>`}
 const menu={home:'house',courses:'books',groups:'users-three',students:'users',calendar:'calendar',tasks:'notebook',test:'exam',mock:'timer',errors:'target',review:'checks',orders:'shopping-cart',stats:'chart-bar',rank:'trophy',awards:'medal',chat:'chats',news:'bell',ai:'sparkle',profile:'user',exit:'sign-out'}
@@ -197,7 +219,7 @@ function content(){
 function studentList(a){return list(a.map(x=>{let r=stats(x.id);return item('student:'+x.id,esc(x.name),r.done+' / '+r.total,pct(r.done,r.total)+'%','user')}))}
 function render(){
  document.documentElement.lang=['kk','ru','en'][lang];document.body.className=localStorage.dark==='1'?'dark':''
- if(!me){app.innerHTML=landing();return}
+ chartObserver.disconnect();if(!me){app.innerHTML=landing();chartObserver.observe($('.figures'));return}
  document.body.classList.add('desk')
  c=state.courses.find(x=>x.id===cid)||state.courses[0];cid=c?.id||0;ls=c?.lessons||[];work=c?.work||[];people=c?.people||[]
  if(!ls.some(l=>l.month*10+l.week===week))week=ls.length?ls[0].month*10+ls[0].week:11
