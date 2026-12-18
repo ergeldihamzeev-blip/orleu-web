@@ -8,6 +8,76 @@ for(const course of initial.courses){
 
 }
 const offlineLogin=async role=>{sessionStorage.orleuId=role==='student'?2:role==='curator'?1:Number(role);dlg.close();tab='home';cid=0;await sync();if(pending&&!cur){const id=pending;pending=0;subject(id)}}
+
+const pixelNames=["Әлихан Омаров","Аружан Сейітова","Нұрсұлтан Әбілов","Мәдина Қасымова","Ерасыл Темірбек","Аяла Досова","Арман Сәрсенов","Айым Мұратова","Дияс Төлеген","Жанель Сапарова","Әмір Исабек","Айсұлу Есенова","Рамазан Тілеуберді","Кәусар Жұмабек","Бекзат Нұрланов","Томирис Қуатова","Санжар Нұртаев","Аяулым Нұрғали","Дамир Әлімжан","Алина Мақсұтова","Мирас Ораз","Іңкәр Талғатқызы","Айбар Медеу","Нұрай Серік","Алихан Жұмағали","Зере Тұрсынова","Тимур Садық","Дана Шәріпова","Арсен Жақыпов","Жансая Ақылбек","Ислам Қали","Әсел Баймұратова","Нұрислам Есбол","Сезім Әділ","Диас Мүсірепов","Айсана Бақыт","Асылхан Берік","Раяна Асан","Әли Сәтбаев","Мөлдір Ерлан","Жандос Нұрбаев","Жазира Кенесова","Алтаир Әсет","Саар Алтынсарыков","Гөз Аканова","Нұрғанат Қанат","Айдос Шалқар","Балнұр Жанат","Қайсар Абылай","Аружан Төлеп","Еркебұлан Ғалым","Айша Сұлтан","Әділет Сабыр","Айзере Нұржан","Данияр Марат","Саида Мұхтар","Мансұр Рахым","Амина Дәулет","Руслан Оңғар","Әмина Орал","Талғат Нұртай","Ақбота Сырым","Нұрәли Аман"],pixelAnswers=[["512 × 4 = 2048 бит. 2048 / 8 = 256 байт.|4 бит — жарты байт. 512 : 2 = 256 байт.","45 = 32 + 8 + 4 + 1 = 101101₂.|45 → 22 → 11 → 5 → 2 → 1 → 0. Қалдықтар: 101101.","n = 367\nprint(n // 60, n % 60)\n6 минут 7 секунд.|print(divmod(367,60)) # (6, 7)","s = 0\nfor i in range(2, 101, 2):\n    s += i\nprint(s)\n100 < 101. Нәтиже 2550.|total = 0\nfor n in range(1,101):\n    if n % 2 == 0: total += n\nprint(total)"],["5x − 10 = 2x + 11, x = 7. 25 = 25.","D = 49 − 24 = 25. x = (7 ± 5) / 4. Түбірлері 3 және 0,5.|(2x − 1)(x − 3) = 0. x₁ = 0,5, x₂ = 3.","a₂₀ = 5 + 19 × 3 = 62. S₂₀ = (5 + 62) × 10 = 670.","23000 / 1,15 = 20000 ₸. Өсім бастапқы бағадан есептеледі."],["Жылнама оқиғаны мерзімімен байланыстырады. Есік қорғанындағы әшекейлер сол дәуірдің қолөнерін көрсетеді.","Керей мен Жәнібек Жетісуға көшті. Олар Шу мен Талас бойына қоныстанды. Бұл жерде хандықтың негізі қаланды.","Алаш партиясы саяси бағдарлама ұсынды, Алашорда автономияны басқару үшін құрылды.","1990 — егемендік декларациясы, 1991 — тәуелсіздік, 1993 — теңге."],["12500 × 0,88 = 11000 ₸.","(4 + 7 + 8 + 6 + 10) / 5 = 7.","7 × 50000 = 350000 см = 3500 м.","P = 6 / 10 = 0,6."],["Күнделікті оқу. Шағын қадамдар тұрақты нәтижеге жеткізеді.","«Абай жолы» авторы — М. Әуезов. Роман төрт кітаптан тұрады. Маған бірінші кітап ұнады.","Автобус кешікті, себебі жолды қар басты.","Ауладағы ағаштар сарғайып, құстар оңтүстікке ұша бастады. Күз келді."],["54 / 3,6 × 20 = 300 м.","a = 12 / 4 = 3 м/с².","E = mv²/2, E₂ / E₁ = 4.","R = 9 / 0,3 = 30 Ом."],["O: 8p, 8e. Ne: 10p, 10e.","Екеуінде де 6 протон, нейтрон саны 6 және 7.","12 + 16 × 2 = 44.","O₂ — бейтарап молекула. Na⁺ — оң зарядты ион."],["Ядро және жасуша мембранасы.","Күн сәулесі энергия береді, хлорофилл оны сіңіреді.","Шөп → қоян → түлкі.","Түрлер мен табиғи мекенін сақтаймыз."],["Алматы 43° с.е. 77° ш.б., Астана 51° с.е. 71° ш.б.","Плиталар жақындайды → тау пайда болады.","24 − (−12) = 36 °C.","Тығыздық = халық саны / аудан."],["Екі өңір де өзен суын егінге пайдаланған.","Керуендер тауар әкелді, базарлар мен қолөнер дамыды.","Жаңа жұмыс орындары ауыл тұрғындарын қалаға тартты.","Ұлттар Лигасы Бірінші, БҰҰ Екінші дүниежүзілік соғыстан кейін құрылды."],["Конституцияның заңдық күші жоғары және тікелей қолданылады.","Сот шарт бойынша дауды шешеді.","Сату ақылы, сыйға тарту ақысыз.","Жұмыс орны қайда, жұмыс уақыты қашан жұмыс істейтінімді көрсетеді."],["Does he play chess?","They did not see him.","The sun is bright. The book is on my desk.","If I study, I will pass. If I finish early, I will check my work."],["Кітаптар, балалар, үйлер, қалалар, гүлдер.","Мектеп, мектептің, мектепке, мектепті, мектептен, мектеппен.","Бардым, бара жатырмын, барамын.","Балалар — бастауыш, оқыды — баяндауыш, кітап — толықтауыш."],["Бірінде елді қорғау, екіншісінде ғашықтардың қосылуына кедергі негізгі тартыс болады.","Ақыл дұрыс жолды таңдауға көмектеседі.","Жел баладай ойнады. Жел сыбырлады.","Құнанбай билік тәртібін қорғайды, ал Абай Қодар оқиғасын ауыр қабылдайды."],["Вода — воды, гора — горы, поля — поле.","Ученик, ученика, ученику, ученика, учеником, об ученике.","Прочитанная летом книга запомнилась мне. Оборот перед определяемым словом.","Я спешил, но поезд уже ушёл."],["Внизу лазурное море, а парус ищет бурю.","Татьяна признаётся первой, Онегин понимает свои чувства позднее.","Из страха чиновники принимают случайного гостя за ревизора.","Очумелов меняет решение, когда слышит, что собака может принадлежать генералу."]]
+function pixelsInit(d){
+ if(d.pixelsSince)return
+ d.pixelsSince=Date.now()
+ const u=d.users.find(x=>x.id===2)
+ if(u.name==='Оқушы'&&!u.first)Object.assign(u,{name:'Айлин Нұрбек',first:'Айлин',last:'Нұрбек',grade:'11',city:'Алматы'})
+ for(let i=1;i<=16;i++)d.orders.push({uid:800000+i,name:pixelNames[i-1],cid:3,ids:[3,4,5,...valid(chosen)?chosen:[2,1]],status:i<=6?0:1,pixel:true})
+}
+function pixelsExam(pair){
+ const key='orleu.full.v1.2'
+ let r=JSON.parse(localStorage[key]||'null')
+ if(!localStorage.pixelsAttempt){
+ if(r?.finished&&!r.training){localStorage.pixelsPrevious=JSON.stringify(r);r=null}
+ localStorage.pixelsAttempt='1'
+ }
+ if(!r?.finished||r.training&&r.pair.join()!==pair.join()){
+ const active=r&&!r.finished
+ r={seed:140064,pair,finished:true,index:119,answers:{},training:true}
+ examQuestions(r).forEach((q,i)=>{
+ const a=q.right.slice()
+ if([3,14,26,34,43,57,65,84,93,108,109,118].includes(i))a[0]=q.opts.find(o=>!a.includes(o))
+ r.answers[i]=a
+ })
+ if(!active)localStorage[key]=JSON.stringify(r)
+ }
+ const qs=examQuestions(r)
+ return {pair:r.pair,parts:splitExam.slice(0,5).map((k,j)=>qs.slice(k,splitExam[j+1]).reduce((v,q,z)=>v+points(q,r.answers[k+z]),0))}
+}
+function pixelData(d,courses){
+ const pair=valid(chosen)?chosen:[2,1],ids=[...pair,3,4,5]
+ const roster=[d.users.find(x=>x.id===2).name,...pixelNames].map((name,i)=>{
+ const skill=i?(i*37%64)/64:1
+ const exam=!i?pixelsExam(pair):i%4?{pair,parts:[20,10,10,50,50].map((max,j)=>Math.round(max*(.38+skill*.5+((i*17+j*13)%11)/100)))}:null
+ return {id:i?800000+i:2,name,skill,exam,pixel:true}
+ })
+ for(const g of courses){
+ if(!ids.includes(g.id))continue
+ const others=g.people.filter(x=>x.id!==2)
+ if(others.length){
+ const extra=new Set(others.map(x=>x.id))
+ g.supplement={people:others,work:g.work.filter(w=>extra.has(w.uid))}
+ g.work=g.work.filter(w=>!extra.has(w.uid))
+ }
+ g.people=roster;g.pixels=true
+ const lessons=g.lessons.filter(l=>l.month===1&&l.id<1000)
+ const keys=new Set(g.work.map(w=>w.uid+'-'+w.lid))
+ roster.forEach(({id:uid,skill},i)=>lessons.forEach((l,j)=>{
+ if(keys.has(uid+'-'+l.id))return
+ const roll=((i*43+j*29+g.id*13+i*j*7)%101)/101
+ if(!i?l.kind==='Сынақ ҰБТ':roll>.45+.71*skill-.08*l.week)return
+ let score=100,answer='✓',note=''
+ if(l.quiz){
+ const qs=JSON.parse(l.quiz)
+ const picks=qs.map(({options,correct},z)=>i&&((i*7+j*11+z*23+g.id*5)%97)/97>.35+skill*.63?(correct+1)%options.length:correct)
+ if(!i&&l.kind==='Айлық тест'&&qs.length>=10)picks[0]=(qs[0].correct+1)%qs[0].options.length
+ score=Math.round(100*picks.filter((v,z)=>v===qs[z].correct).length/qs.length)
+ answer=JSON.stringify(picks)
+ }else if(l.kind==='Үй жұмысы'){
+ answer=pixelAnswers[g.id-1][l.week-1].split('|')
+ answer=answer[(i+j)%answer.length]
+ score=i?Math.min(100,Math.round(55+skill*36+((i+j+g.id)%11))):90+(g.id*3+l.week*4)%11
+ if(i&&(i+g.id)%3===1&&l.week===1+(i*5+g.id)%4)score=null
+ note=score===null?'':score>=90?'Жақсы жұмыс!':'Жауапты мысалмен толықтыр.'
+ }
+ g.work.push({uid,lid:l.id,score,answer,note,submitted:new Date(d.pixelsSince-(21-j)*86400000-(i*313+g.id*71)*1000).toISOString(),pixel:true})
+ }))
+ }
+ courses.sort((a,b)=>(a.pixels?ids.indexOf(a.id):99)-(b.pixels?ids.indexOf(b.id):99))
+}
 async function localCall(a,b={}){
  const data=JSON.parse(localStorage.ORLEU_v1||'null')||{courses:initial.courses,users:[initial.me,{id:2,role:'student',name:'Оқушы',email:''}],orders:[],timers:{},seq:110}
  if(!data.catalog16){
@@ -24,6 +94,7 @@ async function localCall(a,b={}){
  data.catalog16=true
  localStorage.ORLEU_v1=JSON.stringify(data)
  }
+ if(!data.pixelsSince){pixelsInit(data);localStorage.ORLEU_v1=JSON.stringify(data)}
  const fail=msg=>{throw Error(msg||'Деректерді тексеріңіз')}
  let user=data.users.find(x=>x.id===+sessionStorage.orleuId),uid=user?.id,admin=user?.role==='curator',id=b.cid||cid,group=data.courses.find(x=>x.id===id),l=group?.lessons.find(l=>l.id===b.lid)
  const save=()=>{localStorage.ORLEU_v1=JSON.stringify(data);return {}}
@@ -39,7 +110,9 @@ async function localCall(a,b={}){
  save();sessionStorage.orleuId=data.seq;return {}}
  if(a==='state'){
  if(!user)return {}
+ if((admin||uid===2)&&!chosen.length){chosen=[2,1];localStorage.orleuPair=JSON.stringify(chosen)}
  let courses=structuredClone(data.courses.filter(g=>admin||(uid===2&&g.id<=16?[3,4,5,...chosen].includes(g.id):g.people.some(p=>p.id===uid))))
+ if(admin||uid===2)pixelData(data,courses)
  courses.forEach(g=>{
  g.orders=data.orders.filter(o=>(o.ids&&admin||o.cid===g.id)&&(admin||o.uid===uid))
  g.messages=g.messages.filter(m=>admin||!m.peer||m.sender===uid||m.peer===uid)
@@ -71,7 +144,7 @@ async function localCall(a,b={}){
  if(a==='approve'&&admin){let o=data.orders.find(o=>o.uid===b.uid&&(o.ids||o.cid===id)&&!o.status);if(!o)fail()
  const groups=(o.ids||[id]).map(x=>data.courses.find(g=>g.id===x&&!g.arch))
  if(groups.some(g=>!g))fail()
- o.status=1;for(const g of groups)if(!g.people.some(p=>p.id===b.uid))g.people.push({id:b.uid,name:o.name})}
+ o.status=1;if(o.pixel)return save();for(const g of groups)if(!g.people.some(p=>p.id===b.uid))g.people.push({id:b.uid,name:o.name})}
  if(a==='start')data.timers[uid+'-'+l.id]??=Date.now()+JSON.parse(l.quiz).length*90000
  if(a==='send')group.messages.push({sender:uid,peer:admin?b.peer:1,created:new Date().toISOString(),name:user.name,body:b.message})
  if(a==='submit'){
@@ -79,7 +152,17 @@ async function localCall(a,b={}){
  let answer=b.answer,score=['Материал','Теория','Видео','LIVE'].includes(l.kind)?100:null
  if(l.quiz){let qs=JSON.parse(l.quiz),v=qs.map((_,i)=>+(b['q'+i]??-1));answer=JSON.stringify(v);score=Math.round(100*qs.filter((q,i)=>v[i]===q.correct).length/qs.length)}
  group.work.push({uid,lid:l.id,answer,score,note:'',submitted:new Date().toISOString()})}
- if(a==='review'&&admin)Object.assign(group.work.find(w=>w.uid===b.uid&&w.lid===l.id),{score:+b.score,note:b.note})
+ if(a==='review'&&admin){
+ let submission=group.work.find(w=>w.uid===b.uid&&w.lid===l.id)
+ if(!submission){
+ const copy=structuredClone(group)
+ pixelData(data,[copy])
+ submission=copy.work.find(w=>w.uid===b.uid&&w.lid===l.id)
+ if(!submission)fail()
+ group.work.push(submission)
+ }
+ Object.assign(submission,{score:+b.score,note:b.note})
+ }
  if(['edit','add'].includes(a)&&admin){
  if(b.url&&!/^https?:\/\//i.test(b.url)&&l?.url!==b.url)fail('URL')
  const props={title:b.title,body:b.body,deadline:b.deadline,url:b.url}
@@ -199,17 +282,17 @@ function analytics(){
  const avg=scores.length?Math.round(scores.reduce((a,w)=>a+w.score,0)/scores.length):0
  const ks=[...new Set(ls.map(l=>l.month*10+l.week))]
  const series=ks.map(k=>{let a=ls.filter(l=>l.month*10+l.week===k);return pct(work.filter(w=>a.some(l=>l.id===w.lid)&&(cur||w.uid===me.id)).length,a.length*(cur?people.length:1))})
- return `<div class="analysis">${panel(ring(avg,t('Орташа балл|Средний результат|Average score')))}${panel(`<h3>${t('Апта бойынша орындалуы|Выполнение по неделям|Weekly completion')}</h3><div class="bars">${join(series.map((v,j)=>`<button data-a="period:${ks[j]}" aria-label="${j+1} · ${v}%" style="--d:${j*30}ms;--v:${v}%"><i></i><span>${v}%</span></button>`))}</div><small>01　 /　 ${ks.length} · ${n('week')}</small>`)}</div>
+ return `${pulse()}${c.pixels?(cur?distribution():panel(examBand(people.find(p=>p.id===2)))):""}<div class="analysis">${panel(ring(avg,t('Орташа балл|Средний результат|Average score')))}${panel(`<h3>${t('Апта бойынша орындалуы|Выполнение по неделям|Weekly completion')}</h3><div class="bars">${join(series.map((v,j)=>`<button data-a="period:${ks[j]}" aria-label="${j+1} · ${v}%" style="--d:${j*30}ms;--v:${v}%"><i></i><span>${v}%</span></button>`))}</div><small>01　 /　 ${ks.length} · ${n('week')}</small>`)}</div>
  ${metrics([[names.done,(cur?work:own()).length,'checks'],[names.test,scores.filter(w=>lesson(w.lid)?.quiz).length,'exam'],[names.wait,(cur?work:own()).filter(w=>w.score===null).length,'clock']])}
  ${panel(cur?'<h3>'+n('missing')+'</h3>'+weeks()+studentList(people.filter(x=>stats(x.id).missing.length)):lessonList(ls.filter(l=>mine(l))))}`
 }
 const students=['Жандос','Жазира','Асет','Саар','Гөз','Нұрғанат','Мадина','Әли','Диана','Данияр','Айша','Арман']
 function miniFace(i){return i<6?`<span class="mini portrait" style="background-position:${i%3*50}% ${i>2?100:0}%"></span>`:`<span class="mini" style="background:${accents[i%16]}">${esc(students[i]?.[0]||'О')}</span>`}
 function ranking(){
- const ranked=people.map(x=>({...x,...stats(x.id)})).sort((a,b)=>b.points-a.points)
+ const ranked=weeklyBoard()
  const high=Math.max(1,...ranked.map(x=>x.points))
  const lead=ranked.slice(0,3).map((x,j)=>`<div tabindex="0" class="pod" style="--d:${j*110}ms;--level:${Math.round(x.points/high*80)}px"><strong>${x.points}</strong><div>${icon('trophy')} ${j+1}</div><small>${esc(x.name)}</small></div>`).join('')
- return panel(weeks()+`<h3>${n('rank')}</h3><div class="podium">${lead}</div>${list(ranked.map((x,i)=>`<div class="rankRow" tabindex="0" style="--d:${i*45}ms"><em>${i+1}</em>${x.id===me.id?'<span class="mini">'+avatar()+'</span>':'<span class="mini">'+esc(x.name[0])+'</span>'}<div class="grow">${esc(x.name)}${progress(pct(x.points,high))}</div><b>${x.points} · ${n('score')}</b></div>`))}`)
+ return panel(weeks()+`<h3>${n('rank')}</h3><div class="podium">${lead}</div>${list(ranked.map((x,i)=>`<div class="rankRow ${x.id===me.id?'mineRow':''}" tabindex="0" style="--d:${Math.min(12,i)*40}ms"><em>${i+1}</em>${rowFace(x)}<div class="grow">${esc(x.name)}${progress(pct(x.points,high))}</div><b>${x.points} · ${n('score')}</b></div>`))}`)
 }
 function medals(){
  const count=state.courses.reduce((a,g)=>a+g.work.filter(w=>w.uid===me.id).length,0)
@@ -246,12 +329,14 @@ function feed(news){
  (news&&!cur||!news&&cur&&!peer?'':(news?'<small>'+courseName(c)+'</small>':'')+form('send',field('message','area','','required maxlength=3000'),n('send'))))
 }
 function homeView(active,pendingReview,p){
+ const monthly=ls.filter(l=>l.month===1)
+ const submitted=(cur?work:own()).filter(w=>lesson(w.lid)?.month===1)
  const first=active.find(l=>l.kind!=='Сынақ ҰБТ'&&(!l.deadline||Date.parse(l.deadline)>Date.now()))
- return `<div class="welcomeBand"><div><small>${courseName(c)}</small><h1>${t('Сәлем|Привет|Hello')}, ${esc(me.name.split(' ')[0])}!</h1>
+ return `<div class="welcomeBand"><div><small>${courseName(c)}${c.pixels?' · Pixels · 1 ' +n('month'):''}</small><h1>${t('Сәлем|Привет|Hello')}, ${esc(me.name.split(' ')[0])}!</h1>
  <p>${cur?n('wait')+' · '+pendingReview.length:first?esc(first.title):n('stats')}</p>
- ${cur?btn('review',n('review')+arr,'white'):first?btn('lesson:'+first.id,kind(first.kind)+arr,'white'):B('stats','white')}</div>${ring(cur?pct(work.length,people.length*ls.length):p,'')}</div>
- ${metrics(cur?[[names.students,people.length,'users'],[names.done,work.length,'checks'],[names.orders,c.orders.filter(o=>!o.status).length,'shopping-cart']]:[[names.done,own().length+' / '+ls.length,'check-circle'],['Күн қатарынан|Дней подряд|Day streak',streak(),'fire'],['Қаңтар ҰБТ|Январское ЕНТ|January UNT',btn('profile',state.exam?'<span id="count"></span>':'10.01.2027','link'),'calendar']])}
- <div class="columns">${panel('<div class="row"><h3>'+n(cur?'students':'tasks')+'</h3>'+btn(cur?'students':'tasks',arr,'link')+'</div>'+(cur?studentList(people.slice(0,5)):lessonList(active.filter(l=>l.kind!=='Сынақ ҰБТ').slice(0,5))))}${panel('<h3>'+n('stats')+'</h3>'+board(cur?0:me.id).split('<div class="bar">').slice(1,5).map(s=>'<div class="bar">'+s).join('')+B('stats','link'))}</div>`
+ ${cur?btn('review',n('review')+arr,'white'):first?btn('lesson:'+first.id,kind(first.kind)+arr,'white'):B('stats','white')}</div>${ring(c.pixels?pct(submitted.length,monthly.length*(cur?people.length:1)):cur?pct(work.length,people.length*ls.length):p,'')}</div>
+ ${metrics(cur?[[names.students,people.length,'users'],[names.done,c.pixels?submitted.length:work.length,'checks'],[names.orders,c.orders.filter(o=>!o.status).length,'shopping-cart']]:[[names.done,c.pixels?submitted.length+' / '+monthly.length:own().length+' / '+ls.length,'check-circle'],['Күн қатарынан|Дней подряд|Day streak',streak(),'fire'],['Қаңтар ҰБТ|Январское ЕНТ|January UNT',btn('profile',state.exam?'<span id="count"></span>':'10.01.2027','link'),'calendar']])}
+ ${pulse()}<div class="columns">${panel('<div class="row"><h3>'+n(cur?'students':'tasks')+'</h3>'+btn(cur?'students':'tasks',arr,'link')+'</div>'+(cur?studentList(people.slice(0,5)):lessonList(active.filter(l=>l.kind!=='Сынақ ҰБТ').slice(0,5))))}${panel('<h3>'+n('stats')+'</h3>'+board(cur?0:me.id).split('<div class="bar">').slice(1,5).map(s=>'<div class="bar">'+s).join('')+B('stats','link'))}</div>`
 }
 function studyList(){
  const test=tab==='test',a=ls.filter(l=>test?quizTypes.includes(l.kind)||l.kind==='Сынақ ҰБТ':l.month*10+l.week===week)
@@ -263,15 +348,122 @@ function errorsView(){
  return metrics([[names.test,own().filter(w=>lesson(w.lid)?.quiz).length,'exam'],[names.errors,missed.length,'target'],[names.mock,wrong.length,'flag']])+panel('<h3>'+n('errors')+'</h3>'+(missed.length?join(missed.map(w=>item('lesson:'+w.lid,esc(lesson(w.lid).title),kind(lesson(w.lid).kind),w.score+'%','target'))):'<p>'+t('Қате жауаптар тесттен кейін осында шығады.|После теста здесь появятся задания, в которых ты ошибся.|Missed quiz questions appear here after a test.')+'</p>'+B('test','plain'))+(wrong.length?examReview(q,true):''))
 }
 function studioAction(a,id,i,el){
- if(a==='method')contactMode(id)
+ if(a==='cohort'){tab='students';rosterTab=id;rosterQuery='';render();window.scrollTo(0,0)}
+ else if(a==='talkTo'){peer=i;dlg.close();tab='chat';render();document.querySelector('main textarea')?.focus()}
+ else if(a==='method')contactMode(id)
  else if(a==='wk'){week=10*Math.floor(week/10)+i;render()}
- else if(a==='period'){week=i;tab='tasks';render()}
+ else if(a==='period'){dlg.close();week=i;tab='tasks';render()}
  else if(a==='day'){day=new Date(id+'T12:00:00');render()}
  else if(a==='shift'){day=new Date(day.getFullYear(),day.getMonth()+i,1);render()}
  else if(a==='today'){day=new Date();render()}
  else if(a.startsWith('unt'))examAction(a,i,el)
  else return false
  return true
+}
+
+const scoreOf=p=>p.exam?.parts.reduce((s,v)=>s+v,0)
+const pixelHeading=()=>t('1-ай · тапсырмалардың орындалуы|1-й месяц · выполнение заданий|Month 1 · assignment completion')
+const noExam=()=>t('Әлі тапсырмады|Не прошли ЕНТ|No attempt')
+const needHelp=()=>t('Қолдау қажет|Нужна помощь|Needs support')
+let rosterTab='all',rosterQuery='',otherRoster=false
+document.addEventListener('input',e=>{if(e.target.id==='nameQuery'){rosterQuery=e.target.value;filterRoster()}})
+const weeklyBoard=()=>people.map(x=>({...x,...stats(x.id)})).sort((a,b)=>b.points-a.points||a.id-b.id)
+function byMonth(id){
+ const rows=work.filter(w=>w.uid===id&&lesson(w.lid)?.month===1),marked=rows.filter(w=>w.score!=null),total=ls.filter(l=>l.month===1).length
+ return {total,count:rows.length,rate:pct(rows.length,total),avg:marked.length?Math.round(marked.reduce((v,w)=>v+w.score,0)/marked.length):0,waiting:rows.length-marked.length}
+}
+function pixelSummary(){
+ const passed=people.filter(x=>x.exam),scores=passed.map(scoreOf)
+ const average=Math.round(scores.reduce((s,x)=>s+x,0)/scores.length)
+ return {passed,scores,average,atRisk:people.filter(p=>byMonth(p.id).rate<60)}
+}
+function firstMonthChart(id){
+ const w=work.filter(x=>!id||x.uid===id)
+ const graph=[1,2,3,4].map(k=>{
+ const a=ls.filter(l=>l.month===1&&l.week===k)
+ return pct(w.filter(v=>a.some(l=>l.id===v.lid)).length,a.length*(id?1:people.length))
+ })
+ const ps=graph.map((v,i)=>[28+i*114,134-v*1.05])
+ const line=ps.map(([x,y],i)=>i?'C'+(x-57)+' '+ps[i-1][1]+' '+(x-57)+' '+y+' '+x+' '+y:'M'+x+' '+y).join(' ')
+ return `<div class="slope"><svg viewBox="0 0 400 164" aria-hidden="true"><defs><linearGradient id="ice${id}" x2="0" y2="1"><stop stop-color="#428cff" stop-opacity=".35"/><stop offset="1" stop-color="#428cff" stop-opacity=".02"/></linearGradient></defs>
+ ${[29,81,134].map(y=>`<path d="M0 ${y} H400" stroke="var(--line)" stroke-dasharray="4 4"/>`).join('')}
+ <path class="mist" d="${line} L370 134 H28 Z" fill="url(#ice${id})"/>
+ <path class="trail" d="${line}" pathLength="1" fill="none" stroke="var(--blue)" stroke-width="3"/>
+ ${join(ps.map(([x,y],i)=>`<g style="--d:${i*190}ms"><circle cx="${x}" cy="${y}" r="5" stroke="var(--blue)" stroke-width="3" fill="var(--paper)"/><text x="${x}" y="${y-13}">${graph[i]}%</text><text x="${x}" y="157">0${i+1}</text></g>`))}
+ </svg>${join(graph.map((v,i)=>`<button style="left:${25*i}%" title="${i+1} · ${v}%" aria-label="${n('week')} ${i+1} · ${v}%" data-a="period:${11+i}"></button>`))}</div>`
+}
+function pulse(){
+ if(!c?.pixels)return ''
+ const {passed,average,atRisk}=pixelSummary()
+ const mine=people.find(x=>x.id===2),m=byMonth(2)
+ const rank=cur?0:weeklyBoard().findIndex(x=>x.id===me.id)+1
+ const heading=cur?t('Топ нәтижесі|Результаты группы|Group results'):t('Менің нәтижем|Мои результаты|My results')
+ return `<div class="pulse">${panel(`<div class="row"><h3>${heading}</h3><small class="tag">PIXELS · ${people.length}</small></div>
+ <div class="summaryHero"><div><small>${cur?t('ҰБТ · орташа балл|ЕНТ · средний балл|Average UNT score'):n('mock')}</small><strong>${cur?average:scoreOf(mine)} <small>/ 140</small></strong></div>
+ ${btn(cur?'cohort:passed':'mock',cur?passed.length+' / '+people.length:n('open'),'statLink')}</div>
+ <div class="twin">${cur?btn('cohort:missing',noExam()+'<b>'+ (people.length-passed.length)+'</b>','statLink')+btn('cohort:risk',needHelp()+'<b>'+atRisk.length+'</b>','statLink'):btn('rank',n('rank')+' · '+week%10+' '+n('week')+'<b>#'+rank+'</b>','statLink')+btn('stats',t('Орташа баға|Средняя оценка|Average score')+'<b>'+m.avg+'%</b>','statLink')}</div>`)}
+ ${panel(`<div class="row"><h3>${pixelHeading()}</h3>${btn('stats',arr,'link')}</div>${firstMonthChart(cur?0:me.id)}`)}</div>`
+}
+function examBand(p){
+ if(!p?.exam)return '<p>'+noExam()+'</p>'
+ return `<div class="breakdown"><h3>${n('mock')} · ${scoreOf(p)} / 140</h3>${join(examNames(p.exam.pair).map((id,j)=>{
+ const v=p.exam.parts[j],cap=[20,10,10,50,50][j]
+ return `<div class="bar"><div class="row">${sub(id)}<b>${v} / ${cap}</b></div>${progress(pct(v,cap))}</div>`
+ }))}</div>`
+}
+function distribution(){
+ const {scores,average,passed}=pixelSummary()
+ const bands=[[0,69],[70,89],[90,109],[110,124],[125,140]]
+ return panel(`<div class="row"><h3>${n('mock')} · ${passed.length} / ${people.length}</h3><small>Ø ${average} / 140</small></div>
+ <div class="distribution">${join(bands.map(([lo,hi],i)=>{
+ const count=scores.filter(v=>v>=lo&&v<=hi).length
+ return btn('cohort:'+lo,`<b>${count}</b><span style="--d:${i*95}ms;height:${4+count*4}px"></span><small>${lo}–${hi}</small>`,'bucket')
+ }))}</div>`)
+}
+function rowFace(p){
+ return `<span class="mini" style="background:${accents[p.id%16]}">${p.id===me.id&&me.avatar?avatar():esc(p.name.split(' ').slice(0,2).map(x=>x[0]).join(''))}</span>`
+}
+function filterRoster(){
+ const root=$('#roster');if(!root)return
+ let size=0
+ root.querySelectorAll('.pupil').forEach(row=>{row.hidden=!row.textContent.toLowerCase().includes(rosterQuery.trim().toLowerCase());if(!row.hidden)size++})
+ $('#found').textContent=size+' / '+people.length
+}
+function rosterView(){
+ const {passed,atRisk}=pixelSummary()
+ const tabs=[['all',n('students'),people.length],['passed',t('Сынақтан өтті|Прошли пробник|Completed mock'),passed.length],['missing',noExam(),people.length-passed.length],['risk',needHelp(),atRisk.length]]
+ const ranges={0:69,70:89,90:109,110:124,125:140}
+ if(rosterTab in ranges)tabs.push([rosterTab,rosterTab+'–'+ranges[rosterTab],n('score')])
+ const rows=people.filter(p=>rosterTab==='all'||(rosterTab==='passed'?p.exam:rosterTab==='missing'?!p.exam:rosterTab==='risk'?atRisk.includes(p):scoreOf(p)>=+rosterTab&&scoreOf(p)<=ranges[rosterTab]))
+ return panel(`<div class="row"><h3>Pixels · ${people.length}</h3><span id="found"></span></div>
+ <div class="actions filterRow">${join(tabs.map(([key,title,count])=>btn('cohort:'+key,title+' · '+count,key===rosterTab?'btn':'plain')))}</div>
+ <input id="nameQuery" type="search" placeholder="${t('Оқушыны іздеу|Поиск по имени или фамилии|Search by name')}" value="${esc(rosterQuery)}">
+ <small>${pixelHeading()} · ${needHelp()} &lt; 60%</small>
+ <div id="roster">${join(rows.map(p=>{
+ const r=byMonth(p.id)
+ return btn('student:'+p.id,`${rowFace(p)}<span class="grow">${esc(p.name)}<small>${r.count} / ${r.total} · ${r.rate}%</small>${progress(r.rate)}</span><span>${p.exam?scoreOf(p)+' / 140':'—'}<small>${n('mock')}</small></span>${icon('caret-right')}`,'pupil')
+ }))}</div>`)
+}
+function pupilDetails(id){
+ const p=people.find(x=>x.id===id),r=byMonth(id)
+ const pending=work.filter(w=>w.uid===id&&w.score===null)
+ const s=stats(id)
+ modal(person(id),`<small>${courseName(c)} · ${pixelHeading()}</small>
+ ${metrics([[names.done,r.count+'/'+r.total,'checks'],['Баға|Оценка|Score',r.avg+'%','star'],[names.wait,r.waiting,'clock']])}
+ ${firstMonthChart(id)}${examBand(p)}${join(pending.map(w=>item('reviewOne:'+w.lid+':'+id,esc(lesson(w.lid).title),n('wait'),'','pencil')))}
+ <h3>${n('report')}</h3><p>${esc(p.name)} · ${courseName(c)} · ${week%10} ${n('week')}: ${s.done}/${s.total} · ${s.points} ${n('score')}</p>
+ <div class="actions">${btn('talkTo:'+id,n('chat')+icon('chat-circle'))}${btn('print','PDF / '+t('Басып шығару|Печать|Print'),'plain')}</div>`)
+}
+function queueView(){
+ const a=work.filter(w=>!lesson(w.lid).quiz&&['Үй жұмысы','Практика','Қатемен жұмыс'].includes(lesson(w.lid).kind)).sort((x,y)=>y.submitted.localeCompare(x.submitted))
+ const rows=items=>join(items.map(w=>item('reviewOne:'+w.lid+':'+w.uid,person(w.uid),esc(lesson(w.lid).title)+' · '+fmt(w.submitted),w.score??n('wait'),'pencil')))
+ const pending=a.filter(x=>x.score===null),done=a.filter(x=>x.score!==null)
+ return panel(`<h3>${n('wait')} · ${pending.length}</h3>${rows(pending)}<details><summary>${n('done')} · ${done.length}</summary>${rows(done)}</details>`)
+}
+function orderView(){
+ const orders=c.orders.slice().sort((a,b)=>a.status-b.status)
+ const pending=orders.filter(o=>!o.status).length
+ return metrics([[names.orders,orders.length,'shopping-cart'],['Растауды күтуде|Ждут оплаты|Pending payment',pending,'clock'],['Расталды|Подтверждено|Confirmed',orders.length-pending,'check-circle']])+panel(list(orders.map(o=>`<div class="item purchase"><div class="grow">${esc(o.name)}<small>${packName(o)} · ${price} × 6</small></div>${o.status?icon('check-circle')+n('done'):btn('approve:'+o.uid,t('Төлемді растау|Подтвердить оплату|Confirm payment'))}</div>`)))
 }
 
 // Original practice material. Each category contains five prompt / answer pairs.
@@ -452,7 +644,13 @@ function examQuestions(run){
 const points=(q,a=[])=>q.match?q.right.filter((x,j)=>a[j]===x).length:q.max===1?Number(a[0]===q.right[0]):Math.max(0,2-q.right.filter(x=>!a.includes(x)).length-a.filter(x=>!q.right.includes(x)).length)
 const examKey=()=>'orleu.full.v1.'+me.id
 const examRead=()=>JSON.parse(localStorage[examKey()]||'null')
-const examSave=r=>localStorage[examKey()]=JSON.stringify(r)
+function examSave(r){
+ localStorage[examKey()]=JSON.stringify(r)
+ if(localMode&&me.id===2&&r.finished){
+ const result=pixelsExam(r.pair)
+ for(const g of state.courses)for(const p of g.people)if(p.pixel&&p.id===2)p.exam=result
+ }
+}
 let customPair
 const examPair=()=>{const ids=state.courses.map(x=>x.sid||x.id);return !cur&&pairs.find(p=>p.every(x=>ids.includes(x)))||customPair||valid(chosen)&&chosen||[2,1]}
 const examNames=p=>[3,4,5,...p]
@@ -471,7 +669,8 @@ function examScreen(){
  if(!r||r.finished){
  const total=ids.reduce((s,x,j)=>s+score(j),0)
  const pairPick=!r&&(cur||!state.courses.some(g=>[1,2,6,7,8,9,10,11,12,13,14,15,16].includes(g.sid||g.id)))?'<select id="pairPick">'+pairs.map((p,i)=>'<option value="'+i+'" '+(pair.every(x=>p.includes(x))?'selected':'')+'>'+p.map(sub).join(' + ')+'</option>').join('')+'</select>':''
- return `${pairPick}<div class="welcomeBand"><div><small>ORLEU / ҰБТ · Қазақша</small><h1>${r?total+' / 140':n('mock')}</h1><p>120 ${t('сұрақ|вопросов|questions')} · 140 ${t('балл|баллов|points')} · 240 min</p>${btn('untStart',r?t('Қайта тапсыру|Пройти ещё раз|Try again'):n('start'),'white')}</div>${ring(r?pct(total,140):0,'')}</div>${panel(join(ids.map((x,j)=>`<div class="item"><span class="glyph">${icon(symbols[x-1])}</span><span class="grow">${sub(x)}<small>${splitExam[j+1]-splitExam[j]} ${t('сұрақ|вопросов|questions')}</small></span>${r?score(j)+' / ':''}${[20,10,10,50,50][j]} ${t('балл|баллов|points')}</div>`)))}${r?panel('<h3>'+n('errors')+'</h3>'+examReview(r)):''}`
+ const previous=localMode&&me.id===2&&localStorage.pixelsPrevious?btn('untPrevious',t('Алдыңғы нәтиже|Предыдущий результат|Previous result'),'link'):''
+ return `${pairPick}${previous}<div class="welcomeBand"><div><small>ORLEU / ҰБТ · Қазақша</small><h1>${r?total+' / 140':n('mock')}</h1><p>120 ${t('сұрақ|вопросов|questions')} · 140 ${t('балл|баллов|points')} · 240 min</p>${btn('untStart',r?t('Қайта тапсыру|Пройти ещё раз|Try again'):n('start'),'white')}</div>${ring(r?pct(total,140):0,'')}</div>${panel(join(ids.map((x,j)=>`<div class="item"><span class="glyph">${icon(symbols[x-1])}</span><span class="grow">${sub(x)}<small>${splitExam[j+1]-splitExam[j]} ${t('сұрақ|вопросов|questions')}</small></span>${r?score(j)+' / ':''}${[20,10,10,50,50][j]} ${t('балл|баллов|points')}</div>`)))}${r?panel('<h3>'+n('errors')+'</h3>'+examReview(r)):''}`
  }
  const i=r.index,q=qs[i],a=r.answers[i]||[],j=ids.indexOf(q.sid)
  const options=slot=>`<div class="answerGrid">${join(q.opts.map((v,k)=>btn('untPick:'+k+':'+slot,letters[k]+'. '+esc(v),(q.match?a[slot]===v:a.includes(v))?'selected':'')))}</div>`
@@ -483,6 +682,11 @@ function examScreen(){
 }
 function examAction(a,i,el){
  let r=examRead()
+ if(a==='untPrevious'){
+ const previous=JSON.parse(localStorage.pixelsPrevious)
+ const total=examQuestions(previous).reduce((v,q,i)=>v+points(q,previous.answers[i]),0)
+ return modal(n('mock')+' · '+total+' / 140',examReview(previous))
+ }
  if(a==='untStart'&&r?.finished)return modal(n('mock'),'<p>'+t('Жаңа сынақ алдыңғы нәтижені ауыстырады.|Новая попытка заменит прошлый результат и разбор ошибок.|A new attempt replaces the previous result and review.')+'</p>'+btn('untFresh',n('start')))
  if(a==='untFresh')dlg.close()
  if(a==='untStart'||a==='untFresh')r={seed:Date.now()>>>0,pair:examPair(),index:0,answers:{},end:Date.now()+14400000}
@@ -725,13 +929,13 @@ function content(){
  if(tab==='courses'||tab==='groups'||!c&&tab!=='ai')return courseCards()
  if(tab==='ai')return panel(`<h3>${icon('sparkle')} ORLEU AI</h3><p>${t('Сұрақ қой. Мысалы, дискриминант қалай есептеледі?|Задай вопрос, например «Как найти дискриминант?»|Ask a question, such as “How do I find the discriminant?”')}</p><div id="answer"></div>${form('ask',field('question','area','','required minlength=2 maxlength=900'),n('send'))}`)
  if(tab==='home')return homeView(active,pendingReview,p)
- if(tab==='students')return panel(weeks()+studentList(people))
+ if(tab==='students')return c.pixels?rosterView():panel(weeks()+studentList(people))
 
  if(tab==='tasks'||tab==='test')return studyList()
  if(tab==='stats')return analytics()
  if(tab==='rank')return ranking()
- if(tab==='review')return panel(list([...work].filter(w=>!lesson(w.lid).quiz&&['Үй жұмысы','Практика','Қатемен жұмыс'].includes(lesson(w.lid).kind)).sort((a,b)=>Number(a.score!==null)-Number(b.score!==null)).map(w=>item('reviewOne:'+w.lid+':'+w.uid,person(w.uid),esc(lesson(w.lid).title),w.score??n('wait'),'pencil'))))
- if(tab==='orders')return panel(list(c.orders.map(o=>`<div class="item"><div class="grow">${esc(o.name)}<small>${packName(o)} · ${price} × 6</small></div>${o.status?n('done'):btn('approve:'+o.uid,t('Төлемді растау|Подтвердить оплату|Confirm payment'))}</div>`)))
+ if(tab==='review')return queueView()
+ if(tab==='orders')return orderView()
  if(tab==='chat')return feed(false)
  return ''
 }
@@ -741,15 +945,18 @@ function render(){
  chartObserver.disconnect();if(!me){app.classList.remove('paused');app.innerHTML=landing();updateJan();document.querySelectorAll('.motion').forEach(x=>chartObserver.observe(x));return}
  document.body.classList.add('desk')
  if(!cur&&me.id!==2&&state.orders?.some(o=>o.ids))chosen=state.orders.find(o=>o.ids).ids.slice(3)
- c=state.courses.find(x=>x.id===cid)||state.courses[0];cid=c?.id||0;ls=c?.lessons||[];work=c?.work||[];people=c?.people||[]
+ c=state.courses.find(x=>x.id===cid)||state.courses[0]
+ if(cur&&c?.supplement&&otherRoster)c={...c,...c.supplement,pixels:false}
+ cid=c?.id||0;ls=c?.lessons||[];work=c?.work||[];people=c?.people||[]
  if(!ls.some(l=>l.month*10+l.week===week))week=ls.length?ls[0].month*10+ls[0].week:11
  if(!people.some(x=>x.id===peer))peer=people[0]?.id||0
  let hide=cur?['courses','errors','awards','ai']:['groups','students','review','orders']
  app.innerHTML=`<aside>${logo}${join(Object.keys(menu).filter(k=>!hide.includes(k)).map(k=>btn(k,label(names[k],menu[k]),tab===k?'nav active':'nav')))}</aside>
  <main><header>${btn('menu',icon('list'),'plain mobile')}<b>${n(tab)}</b><div class="actions">${tools()}${btn('refresh',icon('arrows-clockwise'),'plain')}${btn('profile',avatar(),'avatar')}</div></header>
  <div class="inside"><div class="row courseTools" ${["news","profile","courses","groups","mock","ai","awards"].includes(tab)?"hidden":""}>${c?`<select id="cid">${join(state.courses.map(x=>`<option value="${x.id}" ${x.id===cid?'selected':''}>${courseName(x)}${x.arch?' · '+n('archive'):''}</option>`))}</select>`:''}
+ ${cur&&c?.supplement?btn('rosterSwitch',otherRoster?'Pixels · 64':t('Басқа оқушылар|Другие ученики|Other students')+' · '+c.supplement.people.length,'plain'):''}
  ${cur&&c?`<div class="actions"><small>${n('code')} · ${c.code}</small>${B('archive','plain')}${B('add')}</div>`:''}</div>${content()}</div></main>`
- enhance(app);tick()
+ enhance(app);filterRoster();tick()
 }
 function edit(l){
  const k=l?.kind||kinds[0]
@@ -809,7 +1016,7 @@ document.addEventListener('change',e=>{
  if(x.id==='uploadFace')return uploadFace(x)
  if(x.id==='pairPick'){customPair=pairs[v];render();return}
  if(x.id==='mo'){week=v*10+ls.find(l=>l.month===v).week}
- else if(x.id==='cid'){cid=v;week=11}
+ else if(x.id==='cid'){cid=v;week=11;otherRoster=false;rosterTab='all';rosterQuery=''}
  else if(x.id==='peer')peer=v
  else if(x.id==='week')week=v
  else if(x.name==='role'){ $('#invite').hidden=x.value!=='curator';return }
@@ -832,6 +1039,8 @@ document.addEventListener('click',async e=>{
  el.setAttribute('aria-label',paused?t('Жалғастыру|Продолжить движение|Resume motion'):t('Тоқтату|Приостановить движение|Pause motion'))
  return
  }
+ if(a==='rosterSwitch'){otherRoster=!otherRoster;rosterTab='all';rosterQuery='';peer=0;render();return}
+ if(a==='students'){rosterTab='all';rosterQuery=''}
  if(a==='home'&&!me){window.scrollTo(0,0);return}
  if(a==='close'){pending=0;return dlg.close()}
  if(a==='theme'){localStorage.dark=localStorage.dark==='1'?'0':'1';return render()}
@@ -851,11 +1060,12 @@ document.addEventListener('click',async e=>{
  if(a==='edit'||a==='add')return edit(lesson(i))
  if(a==='start'){await call('start',{lid:i});await sync();return show(lesson(i))}
  if(a==='approve')return modal(n('orders'),form('approve:'+i,'<p>'+esc(c.orders.find(o=>o.uid===i)?.name)+' · '+packName(c.orders.find(o=>o.uid===i&&!o.status))+'</p>'+terms(),t('Төлем алынды|Оплата получена|Payment received')))
- if(a==='reviewOne'){let l=lesson(i),w=mine(l,+u);return modal(person(+u),'<h3>'+esc(l.title)+'</h3><p class="text">'+esc(w.answer)+'</p>'+form('review:'+i+':'+u,field('score','number',w.score??'','required min=0 max=100')+field('note','area',w.note,'')))}
+ if(a==='reviewOne'){let l=lesson(i),w=mine(l,+u);return modal(person(+u),'<h3>'+esc(l.title)+'</h3><p>'+esc(l.body)+'</p><small>'+fmt(w.submitted)+'</small><p class="text">'+esc(w.answer)+'</p>'+form('review:'+i+':'+u,field('score','number',w.score??'','required min=0 max=100')+field('note','area',w.note,'')))}
+ if(a==='student'&&c.pixels)return pupilDetails(i)
  if(a==='student'){let s=stats(i);return modal(person(i),`<h3>${n('report')}</h3><p>${t('Сәлеметсіз бе!|Здравствуйте!|Hello!')} ${person(i)} · ${courseName(c)} · ${week%10} ${n('week')}. ${n('done')} · ${s.done}/${s.total} (${pct(s.done,s.total)}%). ${n('score')} · ${s.points}. ${n('missing')} · ${s.missing.map(l=>esc(l.title)).join(', ')||'—'}.</p>${btn('print','PDF / '+t('Басып шығару|Печать|Print'))}${board(i)}`)}
  if(a==='print')return window.print()
  dlg.close()
- if(['exit','archive','order','refresh'].includes(a)){if(a!=='refresh')await call(a==='exit'?'logout':a,{cid:i||cid,pair:chosen});if(a==='exit'){customPair=null;chosen=JSON.parse(localStorage.orleuPair||'[]');week=11;peer=0;day=new Date();pending=0;cid=0;tab='home'}if(a==='order')tab='courses';await sync();if(a==='order')toast(n('wait'));return}
+ if(['exit','archive','order','refresh'].includes(a)){if(a!=='refresh')await call(a==='exit'?'logout':a,{cid:i||cid,pair:chosen});if(a==='exit'){otherRoster=false;rosterTab='all';rosterQuery='';customPair=null;chosen=JSON.parse(localStorage.orleuPair||'[]');week=11;peer=0;day=new Date();pending=0;cid=0;tab='home'}if(a==='order')tab='courses';await sync();if(a==='order')toast(n('wait'));return}
  if(a==='course'){cid=i;tab='tasks';week=11}else tab=a
  render();window.scrollTo(0,0)
  }catch(err){toast(err.message)}

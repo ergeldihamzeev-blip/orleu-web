@@ -258,3 +258,33 @@ dialog:has(.access){padding:20px}.access .duo{grid-template-columns:1fr 1fr;gap:
 .pod:first-child{order:2}.pod:nth-child(2){order:1}.pod:last-child:not(:first-child){order:3}
 .pod div{display:flex;align-items:center;justify-content:center;gap:4px;color:white;height:calc(54px + var(--level));border-radius:16px 16px 5px 5px;background:linear-gradient(120deg,#275ff5,#7099ff,#1c51f2);background-size:250%;transform-origin:bottom;animation:barUp .8s var(--d) both,rankFlow 5s linear infinite}
 .pod:not(:first-child) div{background:linear-gradient(135deg,#8193b5,#4a5f8c)}.pod small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pod:is(:hover,:focus){transform:translateY(-7px) scale(1.06)}.pod:is(:hover,:focus) i{animation:liftArrow .8s}
+
+/* Cohort dashboard */
+.pulse{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;margin:18px 0}
+.pulse .row h3{margin:0;font-size:18px;font-weight:510}
+.pulse .row{margin-bottom:12px}
+.tag{background:var(--tint);color:var(--blue);border-radius:20px;padding:6px 11px;letter-spacing:.05em;font-size:11px;font-weight:600}
+.summaryHero,.twin,.statLink,.pupil,.distribution,.bucket{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.summaryHero{background:linear-gradient(110deg,#0b2057,#1d59ed);padding:20px;border-radius:20px;color:white;margin:18px 0 12px;position:relative;isolation:isolate;overflow:hidden}
+.summaryHero:before{content:'';position:absolute;inset:-125%;background:repeating-radial-gradient(ellipse at 85% 70%,transparent 0 9px,#a0ebff33 10px,transparent 11px);transform:rotate(-28deg) scaleY(.47);animation:waves 13s alternate infinite;z-index:-1}
+.summaryHero strong{display:block;color:white;font-size:42px;letter-spacing:-.06em;line-height:1.15;margin-top:8px;font-variant-numeric:tabular-nums}
+.summaryHero small{color:#d9e8ff}.summaryHero strong small{display:inline;letter-spacing:0;font-size:16px}
+.statLink{border-radius:14px;background:var(--soft);padding:12px;font-size:13px;font-weight:450;transition:.25s}
+.statLink b{font-size:18px;color:var(--blue)}.twin button{flex:1;text-align:left}
+.summaryHero button{background:#ffffff22;color:white;white-space:nowrap}.statLink:hover{transform:translateY(-3px);background:var(--tint);color:var(--blue)}
+.slope{position:relative;width:100%;max-width:520px;margin:auto;display:flex;align-items:stretch}
+.slope svg{width:100%;overflow:visible}.slope button{position:absolute;inset-block:0;width:25%;border-radius:16px}
+.slope button:hover{background:#488bff12}.slope text{font-size:13px;text-anchor:middle;fill:var(--muted)}
+.trail{stroke-dasharray:1;animation:lineRun 1.3s ease-out both}.slope g{animation:rise .6s var(--d) backwards}.mist{animation:rise 1.2s both}
+@keyframes lineRun{from{stroke-dashoffset:1}}
+.distribution{align-items:end;gap:12px;margin-top:20px}.bucket{flex:1;flex-direction:column;gap:6px;padding:0}
+.bucket span{width:84%;border-radius:10px 10px 3px 3px;transform-origin:bottom;background:linear-gradient(#61a6ff,#2658ed);animation:barUp .75s var(--d) both;transition:.35s}
+.bucket:nth-last-child(-n+2) span{background:linear-gradient(#61e5cc,#0e9582)}.bucket:hover span{filter:brightness(1.16);scale:1 1.08}.bucket:hover{translate:0 -4px}
+.inside>.panel+.analysis,.inside>.panel+.panel{margin-top:18px}
+.pupil{width:100%;padding:15px 8px;gap:18px;text-align:left;border-bottom:1px solid var(--line);border-radius:12px}
+.pupil:hover,.mineRow{background:var(--tint)}.pupil .track{height:5px;margin-top:8px;max-width:400px}.pupil .grow{min-width:0;overflow-wrap:anywhere}
+.pupil .mini,.rankRow .mini{color:white;font-size:13px;font-weight:550}.pupil>span:nth-child(3){text-align:right}.filterRow button{padding:9px 14px;font-size:14px}
+#nameQuery{margin:16px 0}.desk .purchase{flex-wrap:wrap}.purchase .grow{min-width:180px}.breakdown .row{margin:5px 0}
+dialog .metrics .panel{padding:12px}dialog .metrics h3{font-size:19px}dialog .metrics small{font-size:12px}
+@media(max-width:1200px){.pulse .panel{padding:16px}.twin button{flex-direction:column;gap:3px}}
+@media(max-width:880px){.pulse{grid-template-columns:1fr}.pulse .twin{align-items:stretch}.twin .statLink{justify-content:center}.pupil{gap:10px;padding:13px 0;font-size:14px}.pupil .mini{width:32px;height:32px;font-size:11px}.pupil .ph{display:none}.bucket small{font-size:10px}.distribution{gap:4px}.filterRow button{padding:8px;font-size:12px}}
