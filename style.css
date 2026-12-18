@@ -167,3 +167,94 @@ dialog:has(.selector){width:min(1050px,96vw)}dialog:has(iframe){width:min(1240px
 @media(prefers-reduced-motion:reduce){.ribbon,.paused .ribbon{overflow:auto;mask-image:none}.belt>div[aria-hidden],#benefits button{display:none}.logo:hover svg{transform:none}}
 
 .overview h2 em{display:block}.perkLine{mask-image:linear-gradient(90deg,transparent,#000 3% 96%,transparent)}
+
+/* Account and study workspace */
+[hidden]{display:none!important}
+dialog:has(.access){max-height:95dvh;width:min(490px,95vw);padding:28px;background:radial-gradient(ellipse at top right,var(--tint),transparent 56%),var(--paper);box-shadow:0 24px 120px #08174055}
+dialog:has(.access) h2{font-weight:560;font-size:30px}
+dialog:has(.access) h2:before{content:"ORLEU   ↗";display:block;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--blue);margin-bottom:12px}
+.access form{gap:13px}.access .link{margin:auto}.access label,.desk label{font-size:14px;font-weight:460;min-width:0}
+.access input,.desk input,.desk textarea{background:var(--soft);border-color:transparent;font-weight:400}
+.access input:focus,.desk input:focus,.desk textarea:focus{outline:2px solid var(--blue);background:var(--paper)}
+.quick,.switcher,.periodPick,.profileTop,.notice,.rankRow,.versions,.talk,.prizes{display:flex;gap:12px;align-items:center}
+.quick{margin:20px 0}.quick button{display:grid;grid-template-columns:1fr auto;text-align:left;background:var(--tint);border:1px solid var(--line);padding:16px;border-radius:18px;flex:1;font-weight:510}
+.quick button:first-child{background:linear-gradient(125deg,#1541ce,#357dff);color:white}.quick button i:first-child{grid-column:1/-1;font-size:28px;margin-bottom:10px}
+.quick button:hover,.courseCard:hover,.prize:hover{transform:translateY(-4px);box-shadow:0 12px 24px #113d9818}
+.switcher{background:var(--soft);padding:5px;border-radius:15px;gap:4px}.switcher button{justify-content:center;flex:1;font-size:14px;padding:9px 6px;border-radius:11px;font-weight:465}
+.switcher .selected{background:var(--paper);color:var(--blue);box-shadow:0 3px 12px #02174315}
+.desk :is(h1,h2,h3,b,strong,summary,button),.tile button:first-child,.selector h3,dialog :is(b,legend,h2,h3){font-weight:500}
+.desk .item b,.desk .nav,.desk .choice,.desk .ccText,.desk .option,.tile button:first-child{font-weight:455}
+.desk .logo{font-weight:780}.desk .nav.active{font-weight:560}.desk .inside{animation:none}.desk .panel{box-shadow:0 4px 18px #07297904}.desk .item{padding:15px 10px;border-radius:13px}
+.desk .glyph{border-radius:14px}.desk .panel h3{margin-bottom:12px}.desk aside{scrollbar-width:thin}.desk .nav{padding:9px 14px}
+.choice{position:relative;min-width:0;margin:0;padding:0;border:none;max-width:100%;width:max-content}
+.choice summary{display:flex;align-items:center;gap:12px;font-size:15px;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:13px 16px;list-style:none;box-shadow:0 4px 10px #001d5c05}
+.choice summary::-webkit-details-marker{display:none}.choice summary span{flex:1}.choice summary i{color:var(--blue);transition:.25s}.choice[open] summary i:last-child{transform:rotate(180deg)}
+.choice>div{position:absolute;top:calc(100% + 6px);z-index:3;left:0;width:max(100%,min(315px,74vw));max-height:min(340px,44vh);overflow:auto;background:var(--paper);border-radius:18px;border:1px solid var(--line);padding:7px;box-shadow:0 16px 40px #02133d26;animation:rise .22s}
+.choice button{width:100%;text-align:left;justify-content:space-between;padding:12px;border-radius:11px;font-weight:425}.choice button:hover,.choice .selected,.numbers .selected{background:var(--tint);color:var(--blue)}
+.courseTools{flex-wrap:wrap;margin-bottom:20px}
+.periodPick{margin:12px 0 20px;flex-wrap:wrap}.periodPick .switcher{flex:1;min-width:min(100%,380px)}
+.periodPick button{font-size:13px;white-space:nowrap}.desk .choice:has(+*){margin-bottom:12px}
+.welcomeBand{display:flex;align-items:center;justify-content:space-between;gap:16px;isolation:isolate;overflow:hidden;position:relative;color:white;border-radius:28px;padding:32px 4%;margin-bottom:20px;background:radial-gradient(ellipse at 96% 110%,#41cbdc,transparent 48%),linear-gradient(115deg,#0a194e,#1747ee 74%,#488aff)}
+.welcomeBand:after{content:'';position:absolute;inset:-80%;background:repeating-radial-gradient(ellipse at 74% 80%,transparent 0 22px,#ccf7ff2e 23px,transparent 24px);transform:rotate(-18deg) scaleY(.52);z-index:-1;animation:waves 14s alternate infinite}
+.welcomeBand p,.welcomeBand small{color:#d6e7ff}.welcomeBand p{margin:0 0 20px;font-size:17px}.welcomeBand h1{margin:12px 0;overflow-wrap:anywhere}.welcomeBand>small{display:none}
+.donut{position:relative;width:152px;max-width:100%;margin:8px auto;display:grid;place-items:center;flex-shrink:0}
+.donut svg{display:block;width:100%;transform:rotate(-90deg);fill:none;stroke:var(--tint);stroke-width:9}
+.donut circle+circle{stroke:var(--blue);stroke-linecap:round;animation:donutDraw 1.2s ease-out both}
+@keyframes donutDraw{from{stroke-dashoffset:100}}
+.donut span{position:absolute;font-size:28px;letter-spacing:-.06em;font-weight:540}
+.welcomeBand .donut{margin:0 2% 0 0;width:clamp(105px,17vw,190px)}.welcomeBand .donut svg{stroke:#ffffff38}.welcomeBand .donut circle+circle{stroke:#90ffda}
+.courseGrid,.calLayout,.analysis,.monthGrid,.answerGrid,.numbers{display:grid;gap:16px}
+.courseGrid{grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));margin-top:22px}
+.courseCard{display:block;background:var(--paper);text-align:left;border:1px solid var(--line);border-radius:24px;overflow:hidden;padding:0;height:100%;animation:rise .45s}
+.cover{display:flex;justify-content:space-between;align-items:center;padding:30px 22px;background:repeating-radial-gradient(ellipse at 95% 160%,transparent 0 12px,#ffffff30 13px,transparent 14px),linear-gradient(125deg,var(--tone),color-mix(in srgb,var(--tone) 68%,white));color:white}
+.cover i:first-child{font-size:38px;padding:12px;background:#ffffff26;border-radius:18px}.cover i{transition:transform .4s}.courseCard:hover .cover i:first-child{transform:rotate(-12deg) scale(1.15)}.courseCard:hover .cover i:last-child{transform:translateX(6px)}
+.ccText{display:block;padding:20px;font-size:20px;letter-spacing:-.02em}.ccText small{margin:10px 0 15px}
+.calLayout{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}.monthGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.monthGrid button{display:flex;justify-content:center;flex-direction:column;gap:3px;min-height:65px;font-size:15px;background:var(--soft);border-radius:13px;padding:4px}
+.monthGrid span{border-radius:20px;background:var(--blue);font-size:11px;padding:0 7px;color:var(--paper)}.monthGrid .now{outline:2px solid var(--blue);outline-offset:-2px}.monthGrid .marked,.monthGrid button:hover{background:#1c54fa;color:white}.monthGrid .marked span{background:#a4ffdc;color:#072781}.faded{opacity:.47}.calLayout .row h3{margin:0;text-transform:capitalize}.calLayout .plain{padding:7px}
+.analysis{grid-template-columns:1fr 2fr}.analysis .panel:first-child{text-align:center}
+.bars{display:flex;align-items:stretch;height:145px;gap:5px;margin:16px 0}
+.bars button{flex:1;position:relative;background:var(--soft);border-radius:7px;overflow:visible;padding:0;align-items:end}
+.bars i{display:block;width:100%;height:max(3px,var(--v));background:linear-gradient(#60bdff,#2455f8);border-radius:7px;transform-origin:bottom;animation:barUp .8s var(--d) both}
+@keyframes barUp{from{transform:scaleY(0)}}
+.bars span{display:none;position:absolute;bottom:100%;background:var(--ink);color:var(--paper);font-size:12px;border-radius:8px;padding:5px;z-index:1}
+.bars button:is(:hover,:focus-visible) span{display:block}.bars button:hover{transform:translateY(-4px) scaleX(1.15);background:var(--tint)}
+.rankRow{padding:18px;border-radius:18px;animation:rise .6s var(--d) backwards;transition:.4s cubic-bezier(.16,1,.3,1)}
+.rankRow:is(:hover,:focus){background:var(--tint);transform:translateY(-4px) scale(1.015);box-shadow:0 10px 22px #1644c019}
+.rankRow .track{margin-top:9px;transition:height .45s}.rankRow .track div{background:linear-gradient(100deg,#2350ff,#4ac7ee,#39cba4,#2350ff);background-size:240%}
+.rankRow:is(:hover,:focus) .track{height:14px}.rankRow:is(:hover,:focus) .track div{animation:fill .75s,rankFlow 2s linear infinite}
+@keyframes rankFlow{to{background-position:240% 0}}
+.rankRow .mini{transition:.45s}.rankRow:hover .mini{transform:rotate(-8deg) scale(1.16)}
+.prizes{flex-direction:column;background:var(--paper);border-radius:24px;padding:20px}
+.prize{transition:.4s;animation:rise .6s var(--d) backwards}.prize>i.ph{display:inline-block;font-size:36px;color:var(--muted);margin-bottom:16px;animation:drift 5s var(--d) infinite}.prize.won>i{color:#ea9900}.prize.won{background:linear-gradient(135deg,var(--paper),var(--tint))}
+.talk,.notice{padding:15px 0;border-bottom:1px solid var(--line)}.talk small,.notice small{margin-bottom:4px;color:var(--blue)}
+.conversation{margin-bottom:24px;max-height:390px;overflow:auto;padding:10px 14px;background:var(--soft);border-radius:18px}
+.conversation summary{padding:8px;font-size:16px}
+.mini,.bigFace{display:grid;place-items:center;background:var(--tint);color:var(--blue);border-radius:50%;overflow:hidden;width:42px;height:42px;flex-shrink:0}
+.talk .mini{color:white}.mini.portrait{background-image:url(portraits.jpg);background-size:300% 200%}
+.bigFace{width:94px;height:94px;font-size:40px}.face{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar:has(img){padding:0}.profileTop{gap:20px;border-bottom:1px solid var(--line);padding-bottom:18px}.profileTop .upload{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--blue);margin-top:6px}
+form .choice{width:100%}form .choice>div{width:100%;max-height:185px}
+.examTabs{margin:20px 0}.examTabs button,.numbers button{font-size:13px;padding:9px;border-radius:11px}
+.numbers{grid-template-columns:repeat(auto-fit,minmax(34px,1fr));gap:4px}
+.numbers button{justify-content:center}.answerGrid{grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
+.answerGrid button{border:1px solid var(--line);padding:16px;border-radius:14px;text-align:left;overflow-wrap:anywhere}
+.answerGrid button:hover,.answerGrid .selected{border-color:var(--blue);background:var(--tint);color:var(--blue)}#untTime{font-variant-numeric:tabular-nums}
+@media(max-width:1180px){.calLayout{grid-template-columns:1fr}}
+@media(max-width:760px){
+.wrap>header .actions>.btn{display:flex}
+.desk .row{flex-wrap:wrap}.desk main header{gap:5px}.desk main header>b{font-size:13px;line-height:1.1;overflow-wrap:anywhere}.desk main header .actions{flex-wrap:nowrap}
+.desk .metrics{grid-template-columns:1fr 1fr}.desk .metrics .panel:last-child{grid-column:1/-1}.metrics h3{font-size:22px}
+.analysis,.answerGrid{grid-template-columns:1fr}.desk .panel{padding:16px}.welcomeBand{padding:24px 18px;gap:4px}.welcomeBand h1{font-size:25px}.welcomeBand .donut{width:78px;margin:0}.welcomeBand .donut span{font-size:18px}
+.periodPick .switcher{flex-wrap:wrap}.periodPick button{font-size:11px;padding:8px 3px}.monthGrid{gap:3px}.monthGrid button{min-height:49px;border-radius:10px;font-size:13px}.calLayout .actions{gap:2px}.calLayout .row h3{font-size:16px}.calLayout .plain{font-size:12px;padding:6px}
+.rankRow{gap:8px;padding:12px 0;font-size:13px}.rankRow .mini{width:30px;height:30px}.rankRow .grow{overflow-wrap:anywhere}
+dialog:has(.access){padding:20px}.access .duo{grid-template-columns:1fr 1fr;gap:8px}.access .switcher button{font-size:13px}.quick button{padding:12px}
+.desk .courseTools .choice{width:100%}.desk .courseTools .choice>div{width:100%}.desk .actions{max-width:100%}.desk .bars{gap:2px}.desk main header .actions [data-a=refresh]{display:none}
+}
+@media(max-width:460px){.wrap>header .actions>.btn{display:none}.desk .item{padding:12px 0;gap:6px}.desk .item small{font-size:11px}.desk main header .avatar{width:32px;height:32px}.desk .inside{width:94%}.desk .panel h3{font-size:18px}.desk .profileTop h3{overflow-wrap:anywhere}.desk .switcher{padding:3px}.desk .examTabs button{font-size:12px}}
+
+.podium{display:flex;align-items:end;justify-content:center;gap:12px;padding:22px 12px;background:radial-gradient(ellipse at 50% 110%,var(--tint),transparent 76%),var(--soft);border-radius:20px}
+.pod{display:grid;text-align:center;gap:8px;width:min(26%,170px);transition:transform .4s cubic-bezier(.2,.85,.25,1.5)}
+.pod:first-child{order:2}.pod:nth-child(2){order:1}.pod:last-child:not(:first-child){order:3}
+.pod div{display:flex;align-items:center;justify-content:center;gap:4px;color:white;height:calc(54px + var(--level));border-radius:16px 16px 5px 5px;background:linear-gradient(120deg,#275ff5,#7099ff,#1c51f2);background-size:250%;transform-origin:bottom;animation:barUp .8s var(--d) both,rankFlow 5s linear infinite}
+.pod:not(:first-child) div{background:linear-gradient(135deg,#8193b5,#4a5f8c)}.pod small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pod:is(:hover,:focus){transform:translateY(-7px) scale(1.06)}.pod:is(:hover,:focus) i{animation:liftArrow .8s}

@@ -28,9 +28,15 @@ async function localCall(a,b={}){
  let user=data.users.find(x=>x.id===+sessionStorage.orleuId),uid=user?.id,admin=user?.role==='curator',id=b.cid||cid,group=data.courses.find(x=>x.id===id),l=group?.lessons.find(l=>l.id===b.lid)
  const save=()=>{localStorage.ORLEU_v1=JSON.stringify(data);return {}}
  if(a==='logout'){delete sessionStorage.orleuId;return {}}
- if(a==='register'){
- sessionStorage.orleuId=++data.seq
- data.users.push({id:data.seq,name:b.name.trim(),role:'student',email:''});return save()}
+ if(a==='register'||a==='login'){
+ const match=data.users.find(x=>b.email&&x.email===b.email||b.phone&&x.phone===b.phone)
+ if(a==='login'){
+ if(!match?.salt||match.hash!==await fingerprint(match.salt,b.password,match.kdf))fail(t('Деректер қате|Проверь почту или телефон и пароль|Check your credentials'))
+ sessionStorage.orleuId=match.id;return {}}
+ if(match)fail(t('Тіркелген|Этот контакт уже зарегистрирован|Already registered'))
+ const salt=crypto.randomUUID(),hash=await fingerprint(salt,b.password,1)
+ data.users.push({id:++data.seq,name:b.name,first:b.first,last:b.last,role:'student',email:b.email||'',phone:b.phone||'',salt,hash,kdf:1})
+ save();sessionStorage.orleuId=data.seq;return {}}
  if(a==='state'){
  if(!user)return {}
  let courses=structuredClone(data.courses.filter(g=>admin||(uid===2&&g.id<=16?[3,4,5,...chosen].includes(g.id):g.people.some(p=>p.id===uid))))
@@ -48,7 +54,10 @@ async function localCall(a,b={}){
  const hints=['бит байт byte bit','binary двоичн','python','loop цикл','linear линейн','quadratic дискриминант виет','прогресс','процент пайыз']
  let match=list.find((v,i)=>words.some(q=>(v.title+' '+hints[i]).toLowerCase().includes(q.slice(0,5))))
  return {local:true,answer:match?.body||''}}
- if(a==='profile'){user.name=b.name;user.exam=b.exam;data.courses.forEach(g=>g.people.forEach(p=>{if(p.id===uid)p.name=b.name}));return save()}
+ if(a==='profile'){if(user.hash&&!b.email&&!b.phone)fail('Email / Phone')
+ if(data.users.some(x=>x.id!==uid&&(b.email&&x.email===b.email||b.phone&&x.phone===b.phone)))fail(t('Тіркелген|Контакт занят|Contact in use'))
+ for(const key of ['name','first','last','exam','school','city','instagram','grade','phone','email','avatar'])user[key]=b[key]||''
+ data.courses.forEach(g=>g.people.forEach(p=>{if(p.id===uid)p.name=b.name}));return save()}
  if(a==='order'){
  if(admin||!pairs.some(p=>p.every(x=>b.pair?.includes(x))&&b.pair.length===2))fail()
  const ids=[3,4,5,...b.pair]
@@ -81,8 +90,423 @@ async function localCall(a,b={}){
  group.lessons.push({...props,id:++data.seq,kind:b.kind,month:+b.month,week:+b.week,quiz})}}
  return save()
 }
+async function fingerprint(s,p,kdf){
+ if(kdf){
+ const bytes=x=>new TextEncoder().encode(x)
+ const key=await crypto.subtle.importKey('raw',bytes(p),'PBKDF2',false,['deriveBits'])
+ const hash=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes(s),iterations:600000},key,256)
+ return btoa(String.fromCharCode(...new Uint8Array(hash)))
+ }
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+p)))).join('-')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-local]'))offlineLogin(e.target.closest('[data-local]').dataset.local)})
 
+
+const localMode=typeof localCall==='function'
+const phoneLabel=()=>t('Телефон нөмірі|Телефон|Phone')
+const identityFields=(m={})=>`<div class="duo">${field('first','text',m.first||m.name?.split(' ')[0]||'','required maxlength=28 autocomplete=given-name',t('Аты|Имя|First name'))}${field('last','text',m.last||m.name?.split(' ').slice(1).join(' ')||'','required maxlength=28 autocomplete=family-name',t('Тегі|Фамилия|Last name'))}</div>`
+function auth(a){
+ const reg=a==='register',quick=localMode&&!reg
+ const old=quick?(JSON.parse(localStorage.ORLEU_v1||'{}').users||[]).filter(x=>x.id>2&&!x.hash):[]
+ const roles=quick?`<div class="quick">${['student','curator'].map((r,i)=>`<button type="button" data-local="${r}">${icon(i?'chalkboard-teacher':'graduation-cap')}${n(r)}${arr}</button>`).join('')}</div>${join(old.map(u=>`<button class="link" data-local="${Number(u.id)}">${esc(u.name)}</button>`))}<small>${t('Жеке аккаунтқа кіру|Войти в свой аккаунт|Sign in to your account')}</small>`:''
+ const methods=`<div class="switcher">${btn('method:email',icon('envelope')+'Email','selected')}${btn('method:phone',icon('phone')+phoneLabel(),'')}</div><div class="contactField">${field('email','email','','required maxlength=150 autocomplete=email placeholder="mail@example.com"','Email')}</div>`
+ const pw=field('password','password','','required minlength=8 maxlength=128 autocomplete='+(reg?'new-password':'current-password'))+(reg?field('repeat','password','','required minlength=8 maxlength=128 autocomplete=new-password',t('Құпиясөзді қайтала|Повтори пароль|Repeat password')):'')
+ modal(n(a),`<div class="access">${roles}${form(a,(reg?identityFields():'')+methods+pw,n(a))}${B(reg?'login':'register','link')}${localMode?'<small>'+t('Деректер осы браузерде сақталады. Басқа жерде қолданбайтын құпиясөзді таңда.|Данные хранятся в этом браузере. Используй отдельный пароль и учебные данные.|Stored in this browser only. Use a unique password and practice data.')+'</small>':''}</div>`)
+}
+function contactMode(k){
+ const tel=k==='phone'
+ $('.contactField').innerHTML=field(k,tel?'tel':'email','','required maxlength=150 autocomplete='+(tel?'tel placeholder="+7 700 000 00 00"':'email placeholder="mail@example.com"'),tel?phoneLabel():'Email')
+ dlg.querySelectorAll('.switcher button').forEach(x=>x.classList.toggle('selected',x.dataset.a==='method:'+k))
+}
+function prepareFields(a,b){
+ if(!['register','profile','login'].includes(a))return
+ if(a!=='login'){
+ b.first=b.first.trim();b.last=b.last.trim()
+ if(!b.first||!b.last)throw Error(n('name'))
+ b.name=b.first+' '+b.last
+ }
+ if(b.email)b.email=b.email.trim().toLowerCase()
+ if(b.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email))throw Error('Email')
+ if(b.phone){
+ let digits=b.phone.replace(/[\s()+-]/g,'')
+ if(!/^[78]?\d{10}$/.test(digits))throw Error(phoneLabel()+' · +7 700 000 00 00')
+ b.phone='+7'+digits.slice(-10)
+ }
+ if(a==='profile')b.exam=b.exam||''
+ if(a==='register'&&b.password!==b.repeat)throw Error(t('Құпиясөздер сәйкес емес|Пароли не совпадают|Passwords do not match'))
+ delete b.repeat
+}
+const avatar=(m=me)=>m.avatar?.startsWith('data:image/jpeg;base64,')?`<img class="face" src="${esc(m.avatar)}" alt="">`:esc(m.name.slice(0,1))
+async function uploadFace(input){
+ const file=input.files[0];if(!file)return
+ try{
+ if(!file.type.startsWith('image/')||file.size>10000000)throw Error()
+ const im=await createImageBitmap(file),canvas=document.createElement('canvas'),w=Math.min(im.width,im.height)
+ canvas.width=canvas.height=200
+ canvas.getContext('2d').drawImage(im,(im.width-w)/2,(im.height-w)/2,w,w,0,0,200,200);im.close()
+ const avatar=canvas.toDataURL('image/jpeg',.78)
+ $('#faceData').value=avatar;$('.bigFace').innerHTML=`<img class="face" src="${avatar}" alt="">`
+ }catch{toast('JPG / PNG · 10 MB')}
+}
+function profileView(){
+ const f=(key,title,type='text')=>field(key,type,me[key]||'','maxlength=100',t(title))
+ return panel(`<div class="profileTop"><span class="bigFace">${avatar()}</span><div><h3>${esc(me.name)}</h3><small>${n(me.role)}</small><label class="upload">${icon('camera')}${t('Фото таңдау|Выбрать фото|Choose photo')}<input hidden type=file id="uploadFace" accept="image/*"></label></div></div>`+form('profile',`<input id="faceData" type=hidden name=avatar value="${esc(me.avatar)}">${identityFields(me)}<div class="duo">${f('phone',phoneLabel(),'tel')}${f('email','Email','email')}${f('instagram','Instagram')}${f('city','Қала|Город|City')}${cur?'':f('school','Мектеп|Школа|School')+`<label>${t('Сынып|Класс|Grade')}<select name=grade>${join(['',7,8,9,10,11,12].map(x=>`<option value="${x}" ${me.grade==x?'selected':''}>${x||'—'}</option>`))}</select></label>`+field('exam','datetime-local',state.exam||'','')}</div>`))
+}
+function enhance(root){
+ root.querySelectorAll('select:not([hidden])').forEach(s=>{
+ const box=document.createElement('details')
+ box.className='choice'
+ s.hidden=true;s.after(box)
+ const view=()=>{box.innerHTML=`<summary>${icon(s.id==='cid'?'books':'squares-four')}<span>${esc(s.selectedOptions[0]?.textContent||'—')}</span>${icon('caret-down')}</summary><div>${join(Array.from(s.options,(o,i)=>`<button type=button data-index="${i}" class="${o.selected?'selected':''}">${esc(o.textContent)}${o.selected?icon('check'):''}</button>`))}</div>`}
+ view()
+ box.onclick=e=>{const b=e.target.closest('[data-index]');if(!b)return
+ e.preventDefault();s.selectedIndex=+b.dataset.index;box.open=false;view();s.dispatchEvent(new Event('change',{bubbles:true}))}
+ })
+}
+document.addEventListener('click',e=>document.querySelectorAll('.choice[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.choice[open]').forEach(d=>d.open=false)})
+function weekControls(){
+ const months=[...new Set(ls.map(l=>l.month))].sort((a,b)=>a-b)
+ const ws=[...new Set(ls.filter(l=>l.month===Math.floor(week/10)).map(l=>l.week))].sort()
+ return `<div class="periodPick"><select id="mo">${months.map(m=>`<option value="${m}" ${m===Math.floor(week/10)?'selected':''}>${m} · ${n('month')}</option>`).join('')}</select><div class="switcher">${ws.map(w=>btn('wk:'+w,w+' '+n('week'),week%10===w?'selected':'')).join('')}</div></div>`
+}
+function courseCards(){
+ const controls=cur?B('create'):B('join','plain')+(localMode&&me.id===2?btn('buy',chooseText()):B('buy'))
+ return `<div class="row"><h2>${n(cur?'groups':'courses')}</h2><div class="actions">${controls}</div></div>${!cur?join(state.orders.filter(o=>!o.status).map(o=>panel(packName(o)+' · '+n('wait')))):''}
+ <div class="courseGrid">${join(state.courses.map(g=>{
+ const id=(g.sid||g.id)-1,done=pct(g.work.length,g.lessons.length*(cur?g.people.length:1))
+ return btn('course:'+g.id,`<span class="cover" style="--tone:${accents[id]||'#315eff'}">${icon(symbols[id]||'book-open')}${arr}</span><span class="ccText">${courseName(g)}<small>${g.arch?n('archive'):cur?g.people.length+' · '+n('students'):esc(g.teacher)} · ${done}%</small>${progress(done)}</span>`,'courseCard')
+ }))}</div>`
+}
+let day=new Date()
+const isoDay=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+function calendarView(){
+ const y=day.getFullYear(),m=day.getMonth(),offset=(new Date(y,m,1).getDay()+6)%7
+ const loc=['kk-KZ','ru-RU','en-GB'][lang],tasks=ls.filter(l=>l.deadline&&l.kind!=='Сынақ ҰБТ'),on=d=>tasks.filter(l=>isoDay(new Date(l.deadline))===isoDay(d))
+ const dates=Array.from({length:42},(_,i)=>new Date(y,m,i+1-offset))
+ const title=day.toLocaleDateString(loc,{month:'long',year:'numeric'})
+ const next=tasks.filter(l=>new Date(l.deadline)>=new Date()).sort((a,b)=>a.deadline.localeCompare(b.deadline))[0]
+ return `<div class="calLayout">${panel(`<div class="row"><h3>${title}</h3><div class="actions">${btn('shift:-1','‹','plain')}${btn('today',t('Бүгін|Сегодня|Today'),'plain')}${btn('shift:1','›','plain')}</div></div><div class="monthGrid">${join(dates.slice(0,7).map(d=>'<small>'+d.toLocaleDateString(loc,{weekday:'short'})+'</small>'))}${join(dates.map(d=>{
+ const a=on(d)
+ return btn('day:'+isoDay(d),d.getDate()+(a.length?'<span>'+a.length+'</span>':''),[d.getMonth()!==m?'faded':'',isoDay(d)===isoDay(day)?'marked':'',isoDay(d)===isoDay(new Date())?'now':''].join(' '))
+ }))}</div>`)}
+ ${panel(`<h3>${day.toLocaleDateString(loc,{day:'numeric',month:'long'})}</h3>${on(day).length?lessonList(on(day)):'<p>'+t('Тапсырма жоқ|На этот день заданий нет|No deadlines today')+'</p>'}${next?btn('day:'+isoDay(new Date(next.deadline)),t('Келесі мерзім|Ближайший срок|Next deadline')+arr,'link'):''}`)}</div>`
+}
+function ring(v,label){
+ return `<div class="donut"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46"/><circle cx="55" cy="55" r="46" pathLength="100" stroke-dasharray="${Math.min(v,100)} 100"/></svg><span>${v}%</span></div><small>${label}</small>`
+}
+function analytics(){
+ const scores=(cur?work:own()).filter(w=>w.score!=null)
+ const avg=scores.length?Math.round(scores.reduce((a,w)=>a+w.score,0)/scores.length):0
+ const ks=[...new Set(ls.map(l=>l.month*10+l.week))]
+ const series=ks.map(k=>{let a=ls.filter(l=>l.month*10+l.week===k);return pct(work.filter(w=>a.some(l=>l.id===w.lid)&&(cur||w.uid===me.id)).length,a.length*(cur?people.length:1))})
+ return `<div class="analysis">${panel(ring(avg,t('Орташа балл|Средний результат|Average score')))}${panel(`<h3>${t('Апта бойынша орындалуы|Выполнение по неделям|Weekly completion')}</h3><div class="bars">${join(series.map((v,j)=>`<button data-a="period:${ks[j]}" aria-label="${j+1} · ${v}%" style="--d:${j*30}ms;--v:${v}%"><i></i><span>${v}%</span></button>`))}</div><small>01　 /　 ${ks.length} · ${n('week')}</small>`)}</div>
+ ${metrics([[names.done,(cur?work:own()).length,'checks'],[names.test,scores.filter(w=>lesson(w.lid)?.quiz).length,'exam'],[names.wait,(cur?work:own()).filter(w=>w.score===null).length,'clock']])}
+ ${panel(cur?'<h3>'+n('missing')+'</h3>'+weeks()+studentList(people.filter(x=>stats(x.id).missing.length)):lessonList(ls.filter(l=>mine(l))))}`
+}
+const students=['Жандос','Жазира','Асет','Саар','Гөз','Нұрғанат','Мадина','Әли','Диана','Данияр','Айша','Арман']
+function miniFace(i){return i<6?`<span class="mini portrait" style="background-position:${i%3*50}% ${i>2?100:0}%"></span>`:`<span class="mini" style="background:${accents[i%16]}">${esc(students[i]?.[0]||'О')}</span>`}
+function ranking(){
+ const ranked=people.map(x=>({...x,...stats(x.id)})).sort((a,b)=>b.points-a.points)
+ const high=Math.max(1,...ranked.map(x=>x.points))
+ const lead=ranked.slice(0,3).map((x,j)=>`<div tabindex="0" class="pod" style="--d:${j*110}ms;--level:${Math.round(x.points/high*80)}px"><strong>${x.points}</strong><div>${icon('trophy')} ${j+1}</div><small>${esc(x.name)}</small></div>`).join('')
+ return panel(weeks()+`<h3>${n('rank')}</h3><div class="podium">${lead}</div>${list(ranked.map((x,i)=>`<div class="rankRow" tabindex="0" style="--d:${i*45}ms"><em>${i+1}</em>${x.id===me.id?'<span class="mini">'+avatar()+'</span>':'<span class="mini">'+esc(x.name[0])+'</span>'}<div class="grow">${esc(x.name)}${progress(pct(x.points,high))}</div><b>${x.points} · ${n('score')}</b></div>`))}`)
+}
+function medals(){
+ const count=state.courses.reduce((a,g)=>a+g.work.filter(w=>w.uid===me.id).length,0)
+ const goals=[['rocket-launch','Алғашқы сабақ|Первый урок|First lesson',count,1],['fire','Үш күн қатарынан|Три дня подряд|Three-day streak',streak(),3],['target','Үздік тест|Тест на 100%|Perfect quiz',own().filter(w=>lesson(w.lid)?.quiz&&w.score===100).length,1],['books','Он тапсырма|Десять заданий|Ten assignments',count,10],['medal','Алғашқы ҰБТ|Первое ЕНТ|First UNT',examRead()?.finished?1:0,1],['trophy','Марафон|Марафон|Marathon',count,50]]
+ const total=goals.filter(x=>x[2]>=x[3]).length
+ return `<div class="prizes">${ring(pct(total,goals.length),total+' / '+goals.length)}</div><div class="courseGrid">${join(goals.map(([ic,title,v,max],j)=>`<article class="panel prize ${v>=max?'won':''}" style="--d:${j*70}ms">${icon(ic)}<h3>${t(title)}</h3><p>${Math.min(v,max)} / ${max}</p>${progress(Math.min(100,pct(v,max)))}</article>`))}</div>`
+}
+const posts=[
+ 'Осы аптада екі бейіндік пәнге уақыт бөл.|На этой неделе выдели время на оба профильных предмета.|Make time for both profile subjects this week.',
+ 'Үй жұмысын жібермес бұрын шешіміңді тексер.|Перед отправкой домашней работы проверь ход решения.|Check your reasoning before submitting homework.',
+ 'Тесттен кейін қателерді бірге талдайық. Чатқа жаз.|После теста разберём ошибки вместе. Напиши мне в чат.|Message me after the test to review mistakes together.',
+ 'Сынақ ҰБТ-ға төрт сағат жоспарла.|Выдели четыре часа на пробное ЕНТ.|Set aside four hours for the mock exam.',
+ 'Апта соңында талдау бөлімінен нәтижеңді қара.|В конце недели загляни в аналитику и оцени свой прогресс.|Review your weekly progress in Analytics.'
+]
+const chatter=[
+ 'Сәлем! Бүгін кім дайындалады?|Привет! Кто сегодня занимается?|Hi! Who is studying today?',
+ 'Мен конспектіні оқып отырмын.|Я сейчас читаю конспект.|I am reading the notes.',
+ 'Видеоны қайдан ашамын?|Где открыть видео?|Where are the videos?',
+ 'Тапсырмаларда, бірінші аптада.|В заданиях за первую неделю.|Under the first week of assignments.',
+ 'Рақмет! Таптым.|Спасибо! Нашла.|Thanks, found them!',
+ 'Алдымен теорияны қайталап алайық.|Давайте сначала повторим теорию.|Let’s review the theory first.',
+ 'Сынақ тестіне қанша уақыт беріледі?|Сколько времени на пробное ЕНТ?|How long is the mock exam?',
+ 'Төрт сағат. Таймер бар.|Четыре часа. Там есть таймер.|Four hours. There is a timer.',
+ 'Мен сенбіде тапсырамын.|Я буду проходить в субботу.|I will take it on Saturday.',
+ 'Қателерді бірге талдаймыз ба?|Разберём ошибки вместе?|Can we go over mistakes together?',
+ 'Иә, қиын сұрақтарды белгілейік.|Да, давайте отметим сложные вопросы.|Yes, let’s mark the tricky questions.',
+ 'Келістік! Бәріңе сәттілік!|Договорились! Всем удачи!|Deal! Good luck everyone!'
+]
+function feed(news){
+ const live=(news?state.courses:[c]).flatMap(g=>g.messages.filter(x=>news?x.peer===0:x.peer&&(!cur||x.peer===peer||x.sender===peer))).sort((a,b)=>a.created.localeCompare(b.created))
+ return panel((news?`<h3>${n('news')}</h3>`:`<h3>${n('chat')}</h3><details open class="conversation"><summary>${t('Оқу тобы|Учебная группа|Study group')}</summary>${join(chatter.map((x,i)=>`<div class="talk">${miniFace(i)}<div><small>${students[i]}</small>${t(x)}</div></div>`))}</details><h3>${n('curator')}</h3>`+(cur?`<select id="peer">${join(people.map(x=>`<option value="${x.id}" ${peer===x.id?'selected':''}>${esc(x.name)}</option>`))}</select>`:''))+
+ (news?join(posts.map((x,i)=>`<article class="notice"><span class="glyph">${icon(['calendar','notebook','chats','timer','chart-bar'][i])}</span><div><small>${n('curator')} · ${['Аружан','Мади','Алия'][i%3]}</small>${t(x)}</div></article>`)):'')+
+ join(live.map(x=>`<div class="bubble ${x.sender===me.id?'my':''}"><small>${esc(x.name)} · ${fmt(x.created)}</small>${esc(x.body)}</div>`))+
+ (news&&!cur||!news&&cur&&!peer?'':(news?'<small>'+courseName(c)+'</small>':'')+form('send',field('message','area','','required maxlength=3000'),n('send'))))
+}
+function homeView(active,pendingReview,p){
+ const first=active.find(l=>l.kind!=='Сынақ ҰБТ'&&(!l.deadline||Date.parse(l.deadline)>Date.now()))
+ return `<div class="welcomeBand"><div><small>${courseName(c)}</small><h1>${t('Сәлем|Привет|Hello')}, ${esc(me.name.split(' ')[0])}!</h1>
+ <p>${cur?n('wait')+' · '+pendingReview.length:first?esc(first.title):n('stats')}</p>
+ ${cur?btn('review',n('review')+arr,'white'):first?btn('lesson:'+first.id,kind(first.kind)+arr,'white'):B('stats','white')}</div>${ring(cur?pct(work.length,people.length*ls.length):p,'')}</div>
+ ${metrics(cur?[[names.students,people.length,'users'],[names.done,work.length,'checks'],[names.orders,c.orders.filter(o=>!o.status).length,'shopping-cart']]:[[names.done,own().length+' / '+ls.length,'check-circle'],['Күн қатарынан|Дней подряд|Day streak',streak(),'fire'],['Қаңтар ҰБТ|Январское ЕНТ|January UNT',btn('profile',state.exam?'<span id="count"></span>':'10.01.2027','link'),'calendar']])}
+ <div class="columns">${panel('<div class="row"><h3>'+n(cur?'students':'tasks')+'</h3>'+btn(cur?'students':'tasks',arr,'link')+'</div>'+(cur?studentList(people.slice(0,5)):lessonList(active.filter(l=>l.kind!=='Сынақ ҰБТ').slice(0,5))))}${panel('<h3>'+n('stats')+'</h3>'+board(cur?0:me.id).split('<div class="bar">').slice(1,5).map(s=>'<div class="bar">'+s).join('')+B('stats','link'))}</div>`
+}
+function studyList(){
+ const test=tab==='test',a=ls.filter(l=>test?quizTypes.includes(l.kind)||l.kind==='Сынақ ҰБТ':l.month*10+l.week===week)
+ return panel(`<div class="row"><h3>${n(tab)}</h3>${cur&&!test?B('add'):''}</div>${test?'':weeks()}`+(test?list(a.map(l=>item('lesson:'+l.id,esc(l.title),(l.kind==='Сынақ ҰБТ'?t('Пәндік жаттығу|Тренировка по предмету|Subject practice'):kind(l.kind))+' · '+JSON.parse(l.quiz||'[]').length+' '+t('сұрақ|вопросов|questions'),mine(l)?mine(l).score+'%':n('start'),'exam'))):lessonList(a)))
+}
+function errorsView(){
+ const missed=own().filter(w=>lesson(w.lid)?.quiz&&w.score<100)
+ const q=examRead(),wrong=q?.finished?examQuestions(q).filter((l,i)=>points(l,q.answers[i])<l.max):[]
+ return metrics([[names.test,own().filter(w=>lesson(w.lid)?.quiz).length,'exam'],[names.errors,missed.length,'target'],[names.mock,wrong.length,'flag']])+panel('<h3>'+n('errors')+'</h3>'+(missed.length?join(missed.map(w=>item('lesson:'+w.lid,esc(lesson(w.lid).title),kind(lesson(w.lid).kind),w.score+'%','target'))):'<p>'+t('Қате жауаптар тесттен кейін осында шығады.|После теста здесь появятся задания, в которых ты ошибся.|Missed quiz questions appear here after a test.')+'</p>'+B('test','plain'))+(wrong.length?examReview(q,true):''))
+}
+function studioAction(a,id,i,el){
+ if(a==='method')contactMode(id)
+ else if(a==='wk'){week=10*Math.floor(week/10)+i;render()}
+ else if(a==='period'){week=i;tab='tasks';render()}
+ else if(a==='day'){day=new Date(id+'T12:00:00');render()}
+ else if(a==='shift'){day=new Date(day.getFullYear(),day.getMonth()+i,1);render()}
+ else if(a==='today'){day=new Date();render()}
+ else if(a.startsWith('unt'))examAction(a,i,el)
+ else return false
+ return true
+}
+
+// Original practice material. Each category contains five prompt / answer pairs.
+const banks={
+1:`Python операторлары|Бүтін бөлу=//|Қалдық=%|Дәрежелеу=**|Теңдікті тексеру===|Тең емес=!=
+Python функциялары|Ұзындық=len|Бүтін санға түрлендіру=int|Ең үлкен мән=max|Қосынды=sum|Кему не өсу ретімен жаңа тізім құру=sorted
+HTML тегтері|Сілтеме=a|Кескін=img|Кесте жолы=tr|Абзац=p|Реттелген тізім=ol
+SQL командалары|Деректерді іріктеу=SELECT|Жол қосу=INSERT|Жолды өзгерту=UPDATE|Жолды жою=DELETE|Кесте құру=CREATE TABLE
+Желі хаттамалары|Веб-бетті шифрсыз беру=HTTP|Файл тасымалдау=FTP|Пошта жіберу=SMTP|Доменді IP-ге сәйкестендіру=DNS|IP-адресті автоматты беру=DHCP
+Логикалық амалдар|Терістеу=NOT|Конъюнкция=AND|Дизъюнкция=OR|Айрықша НЕМЕСЕ=XOR|Конъюнкцияны терістеу=NAND`,
+6:`Механикалық шамалар|Күш=Н|Қысым=Па|Жұмыс=Дж|Қуат=Вт|Импульс=кг·м/с
+Электрлік шамалар|Кернеу=В|Ток күші=А|Заряд=Кл|Кедергі=Ом|Сыйымдылық=Ф
+Механика формулалары|Ауырлық күші=mg|Импульс модулі=mv|Кинетикалық энергия=mv²/2|Серпімділік күшінің модулі=kΔx|Жер бетінен h биіктіктегі потенциалдық энергия=mgh
+Электр формулалары|Ом заңы бойынша ток=U/R|Электр қуаты=UI|Ток жұмысы=UIt|Джоуль–Ленц жылуы=I²Rt|Сым кедергісі=ρl/S
+Оптикалық құбылыстар|Жарықтың спектрге жіктелуі=дисперсия|Толқындардың когерентті қабаттасуы=интерференция|Кедергіні айналып өту=дифракция|Екінші ортаға өткенде бағыттың өзгеруі=сыну|Тербеліс бағытын шектеу=поляризация
+Термодинамика|Тұрақты көлем=изохоралық|Тұрақты температура=изотермалық|Тұрақты қысым=изобаралық|Жылу алмасусыз=адиабаталық|Бастапқы күйге қайту=циклдік`,
+7:`Қышқылдар|Күкірт қышқылы=H₂SO₄|Тұз қышқылы=HCl|Азот қышқылы=HNO₃|Фосфор қышқылы=H₃PO₄|Көмір қышқылы=H₂CO₃
+Негіздер|Натрий гидроксиді=NaOH|Калий гидроксиді=KOH|Сөндірілген әк=Ca(OH)₂|Барий гидроксиді=Ba(OH)₂|Магний гидроксиді=Mg(OH)₂
+Оксидтер|Көмірқышқыл газы=CO₂|Көміртек монооксиді=CO|Сөндірілмеген әк=CaO|Күкірт диоксиді=SO₂|Кремний диоксиді=SiO₂
+Тұздар|Ас тұзы=NaCl|Ас содасы=NaHCO₃|Кальций карбонаты=CaCO₃|Калий нитраты=KNO₃|Мыс (II) сульфаты=CuSO₄
+Алкандар|Метан=CH₄|Этан=C₂H₆|Пропан=C₃H₈|Бутан=C₄H₁₀|Пентан=C₅H₁₂
+Элементтер|Протон саны 6=C|Протон саны 8=O|Протон саны 11=Na|Протон саны 16=S|Протон саны 26=Fe`,
+8:`Жасуша құрылымдары|Генетикалық ақпараттың негізгі қоймасы=ядро|Ақуыз синтезі=рибосома|Аэробты тыныс алу=митохондрия|Фотосинтез=хлоропласт|Жасушаішілік қорыту=лизосома
+Ас қорыту мүшелері|Механикалық ұсақтау=ауыз қуысы|Тұз қышқылын бөлу=асқазан|Өт түзу=бауыр|Өтті жинау=өт қабы|Қоректік заттар негізінен сіңетін бөлім=аш ішек
+Гормондар|Қандағы глюкозаны төмендетеді=инсулин|Ұйқы безінде түзіліп, глюкозаны көтереді=глюкагон|Қалқанша безінің йодты гормоны=тироксин|Бойдың өсуі=соматотропин|Бүйрекүсті безінің жедел стресс гормоны=адреналин
+Өсімдік мүшелері|Су мен минералдарды сіңіру=тамыр|Жапырақтарды ұстап тұру=сабақ|Фотосинтездің негізгі мүшесі=жапырақ|Жабықтұқымдылардың тозаңдану мүшесі=гүл|Тұқымды қорғайды=жеміс
+Дәрумендер|Мешелдің алдын алады=D|Құрқұлақтың алдын алады=C|Іңірде көру үшін керек=A|Қан ұюына қажет=K|Бери-бери ауруының алдын алады=B₁
+Генетика ұғымдары|Гендердің жиынтығы=генотип|Байқалатын белгілер жиынтығы=фенотип|Геннің хромосомадағы орны=локус|Геннің балама нұсқасы=аллель|Генетикалық материал өзгерісі=мутация`,
+9:`Азия астаналары|Жапония=Токио|Моңғолия=Ұланбатыр|Үндістан=Нью-Дели|Қытай=Бейжің|Өзбекстан=Ташкент
+Африка астаналары|Мысыр=Каир|Кения=Найроби|Эфиопия=Аддис-Абеба|Алжир=Алжир қаласы|Марокко=Рабат
+Еуропа астаналары|Португалия=Лиссабон|Норвегия=Осло|Венгрия=Будапешт|Польша=Варшава|Финляндия=Хельсинки
+Өзендер|Каир арқылы ағады=Ніл|Париж арқылы ағады=Сена|Лондон арқылы ағады=Темза|Астана арқылы ағады=Есіл|Павлодар арқылы ағады=Ертіс
+Тау шыңдары|Африканың ең биік нүктесі=Килиманджаро|Жердің ең биік нүктесі=Эверест|Оңтүстік Американың ең биік нүктесі=Аконкагуа|Солтүстік Американың ең биік нүктесі=Денали|Антарктиданың ең биік нүктесі=Винсон
+География құралдары|Ауа қысымы=барометр|Жел жылдамдығы=анемометр|Ауа ылғалдылығы=гигрометр|Жер сілкінісін тіркеу=сейсмограф|Жел бағыты=флюгер`,
+10:`Ежелгі өркениеттер|Хаммурапи=Вавилон|Хеопс=Мысыр|Перикл=Афина|Цинь Шихуанди=Қытай|Ашока=Үндістан
+Тарихи жылдар|Батыс Рим империясының құлауы=476|Ұлы еркіндік хартиясы=1215|Константинопольдің алынуы=1453|АҚШ тәуелсіздік декларациясы=1776|Бастилияны алу=1789
+Теңіз саяхатшылары|1492 жылы Атлант мұхитын кесіп өтті=Колумб|Үндістанға Африканы айналып жетті=Васко да Гама|Алғашқы дүниежүзілік жүзуді бастады=Магеллан|Жақсы Үміт мүйісін айналды=Диаш|Тынық мұхитына үш экспедиция жасады=Кук
+ХХ ғасыр ұйымдары|1919 жылғы Париж конференциясында жарғысы қабылданды=Ұлттар Лигасы|1945 жылы құрылған бейбітшілік ұйымы=БҰҰ|Солтүстік Атлантика альянсы=НАТО|Дүниежүзілік денсаулық сақтау ұйымы=ДДҰ|Білім, ғылым және мәдениет ұйымы=ЮНЕСКО
+Ағартушылар|Қоғамдық келісім туралы=Руссо|Заңдар рухы туралы=Монтескье|Кандид=Вольтер|Халықтар байлығы=Адам Смит|Басқару туралы екі трактат=Джон Локк
+Келісімдер|Отыз жылдық соғыс аяқталды=Вестфаль|Бірінші дүниежүзілік соғыстан кейін Германиямен жасалды=Версаль|Еуропалық Одақ құрылды=Маастрихт|Қырым соғысын аяқтады (1856)=Париж|Орыс-жапон соғысы аяқталды=Портсмут`,
+11:`Мемлекеттік органдар|1995 жылғы Конституция бойынша заң шығарушы орган=Парламент|Атқарушы билікті жүзеге асырады=Үкімет|Жергілікті өкілді орган=мәслихат|Жергілікті атқарушы орган=әкімдік|Сот төрелігін жүзеге асырады=сот
+Құқық салалары|Мүліктік қатынастар=азаматтық құқық|Жұмыс беруші мен қызметкер=еңбек құқығы|Неке қатынастары=отбасы құқығы|Қылмыс пен жаза=қылмыстық құқық|Мемлекет құрылымы=конституциялық құқық
+Шарт түрлері|Ақшаға меншікке беру=сатып алу-сату|Тегін меншікке беру=сыйға тарту|Ақылы уақытша пайдалану=жалдау|Бір затты басқа затқа ауыстыру=айырбас|Затты сақтап, қайтару=сақтау
+Құқықтық ұғымдар|Құқыққа ие болу мүмкіндігі=құқық қабілеттілігі|Өз әрекетімен құқықтарды жүзеге асыру қабілеті=әрекет қабілеттілігі|Нақты мүлікке иелік ету, пайдалану және билік ету=меншік құқығы|Міндетті мінез-құлық ережесі=құқық нормасы|Құқықты бұзған кінәлі іс-әрекет=құқық бұзушылық
+Халықаралық құжаттар|1948 жылғы адам құқықтары туралы құжат=Жалпыға бірдей декларация|1989 жылғы балаларға қатысты құжат=Бала құқықтары туралы конвенция|1945 жылғы халықаралық ұйымның құрылтай құжаты=БҰҰ Жарғысы|1961 жылғы дипломатиялық қатынастар=Вена конвенциясы|1951 жылғы босқындар мәртебесі=Женева конвенциясы
+Сот процесіне қатысушылар|Істі шешеді=судья|Заң көмегін көрсететін қорғаушы=адвокат|Мән-жай туралы айғақ береді=куә|Арнайы біліммен қорытынды береді=сарапшы|Мемлекеттік айыптауды қолдайды=прокурор`,
+12:`Past simple|go →=went|see →=saw|build →=built|write →=wrote|teach →=taught
+Past participles|take →=taken|eat →=eaten|speak →=spoken|choose →=chosen|give →=given
+Irregular plurals|child →=children|tooth →=teeth|mouse →=mice|woman →=women|foot →=feet
+Comparatives|good →=better|bad →=worse|easy →=easier|big →=bigger|useful →=more useful
+Prepositions|interested … science=in|depend … luck=on|listen … music=to|proud … you=of|good … maths=at
+Linking words|себеп=because|қарама-қарсылық=although|шарт=if|нәтиже=therefore|қосымша ақпарат=moreover`,
+13:`Септік атаулары|Кімнің?=ілік|Неге? (бағыт)=барыс|Нені?=табыс|Кімде?=жатыс|Неден?=шығыс
+Сөз таптары|Заттың атауын білдіреді=зат есім|Заттың сынын білдіреді=сын есім|Санын білдіреді=сан есім|Қимылды білдіреді=етістік|Қимылдың мезгілін, мекенін білдіреді=үстеу
+Сөйлем мүшелері|Ой иесі=бастауыш|Бастауыштың ісін білдіреді=баяндауыш|Заттың сынын анықтайды=анықтауыш|Қимылдың нысаны=толықтауыш|Қимылдың амалын білдіреді=пысықтауыш
+Есімдік түрлері|Мен, сен=жіктеу|Бұл, сол=сілтеу|Кім, не=сұрау|Ешкім, ештеңе=болымсыздық|Бәрі, барлық=жалпылау
+Сан есім түрлері|Бес=есептік|Бесінші=реттік|Бесеу=жинақтық|Бестен=топтау|Бестей=болжалдық
+Сөз тіркесі байланыстары|Мен келдім=қиысу|Баланың кітабы=матасу|Үйге бару=меңгеру|Ақ қағаз=қабысу|Кеше келді=жанасу`,
+14:`Роман авторлары|Абай жолы=Мұхтар Әуезов|Көшпенділер=Ілияс Есенберлин|Ұлпан=Ғабит Мүсірепов|Ақбілек=Жүсіпбек Аймауытов|Бақытсыз Жамал=Міржақып Дулатұлы
+Поэма авторлары|Ескендір=Абай|Батыр Баян=Мағжан Жұмабаев|Құлагер=Ілияс Жансүгіров|Көкшетау=Сәкен Сейфуллин|Аққулар ұйықтағанда=Мұқағали Мақатаев
+Эпос кейіпкерлері|Тайбурылдың иесі=Қобыланды|Байшұбардың иесі=Алпамыс|Жібектің сүйгені=Төлеген|Баян сұлудың сүйгені=Қозы Көрпеш|Тарлан аттың иесі=Ер Тарғын
+Көркемдік тәсілдер|Ұқсастықты -дай арқылы беру=теңеу|Жансызды адамша суреттеу=кейіптеу|Шамадан тыс үлкейту=гипербола|Әдейі кішірейту=литота|Жасырын салыстыру=метафора
+Әдеби жанрлар|Қысқа прозалық оқиға=әңгіме|Көлемді прозалық туынды=роман|Күлкілі сахналық шығарма=комедия|Ауыр қасіретке құрылған пьеса=трагедия|Ғибратты аллегориялық туынды=мысал
+Абай шығармалары|Бес нәрседен қашық бол=Ғылым таппай мақтанба|Ақ киімді денелі ақ сақалды=Қыс|Сәулесі суда дірілдеп=Желсіз түнде жарық ай|Ақыл, Қайрат, Жүрек таласы=Он жетінші қара сөз|Сұр бұлт түсі суық қаптайды аспан=Күз`,
+15:`Падежи|Нет книги=родительный|Рад другу=дательный|Вижу маму=винительный|Пишу ручкой=творительный|Думаю о школе=предложный
+Части речи|Быстрее всех бежал (быстрее)=наречие|Зелёный=прилагательное|Двадцать=числительное|Стол=существительное|Прочитать=глагол
+Члены предложения|Кот спит (кот)=подлежащее|Идёт дождь (идёт)=сказуемое|Люблю музыку (музыку)=дополнение|Синий шар (синий)=определение|Пришёл рано (рано)=обстоятельство
+Типы связи|Читать книгу=управление|Синее море=согласование|Говорить тихо=примыкание|Снег идёт (основа)=предикативная связь|Книги и журналы=сочинительная связь
+Разряды местоимений|Я=личное|Себя=возвратное|Который? (в вопросе)=вопросительное|Никто=отрицательное|Кто-то=неопределённое
+Морфемы|Общая значимая часть родственных слов=корень|Стоит перед корнем=приставка|Стоит после корня перед окончанием=суффикс|Изменяемая часть слова=окончание|Часть слова без окончания=основа`,
+16:`Авторы романов|Преступление и наказание=Достоевский|Война и мир=Толстой|Отцы и дети=Тургенев|Мастер и Маргарита=Булгаков|Доктор Живаго=Пастернак
+Герои произведений|Герой нашего времени=Печорин|Евгений Онегин (героиня)=Татьяна Ларина|Мёртвые души=Чичиков|Ревизор=Хлестаков|Обломов (друг героя)=Штольц
+Авторы пьес|Гроза=Островский|Вишнёвый сад=Чехов|Горе от ума=Грибоедов|На дне=Горький|Недоросль=Фонвизин
+Стихотворные размеры|Ударение на втором слоге двухсложной стопы=ямб|На первом слоге двухсложной стопы=хорей|На первом слоге трёхсложной стопы=дактиль|На втором слоге трёхсложной стопы=амфибрахий|На третьем слоге трёхсложной стопы=анапест
+Тропы|Скрытое сравнение=метафора|Преувеличение=гипербола|Перенос по смежности=метонимия|Наделение предмета свойствами человека=олицетворение|Образное определение=эпитет
+Авторы стихотворений|Бородино=Лермонтов|Я вас любил=Пушкин|Берёза (Белая берёза)=Есенин|Весенняя гроза=Тютчев|Ночь, улица, фонарь, аптека=Блок`
+}
+function examQuestions(run){
+ let seed=run.seed
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ function mix(items){let a=items.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ const list=[]
+ let sid=3
+ function add(title,answers,others,note='',match=false){
+ let right=answers.map(String),opts=mix([...new Set(others.map(String))].filter(x=>!right.includes(x))).slice(0,match?2:right.length===2?4:3)
+ opts=mix([...right,...opts])
+ list.push({sid,title,opts,right,note,max:right.length,match})
+ }
+ function num(title,v,note=''){add(title,[v],[v+1,v-1,v+2,v+4,v*2,v+5],note)}
+ const history=[
+ 'Түрік қағанаты құрылды|552|603|704|756','Моңғолдардың Отырарды қоршауы басталды|1219|1206|1227|1256','Қазақ хандығын құрған сұлтандар|Керей мен Жәнібек|Қасым мен Хақназар|Тәуке мен Есім|Абылай мен Әбілқайыр','Қазақ хандығының алғашқы аумағы|Батыс Жетісу|Маңғыстау|Сарыарқа|Ертіс бойы','Жеті жарғы жинағы қай хан тұсында жасалды?|Тәуке|Абылай|Жәңгір|Кенесары','Орбұлақ шайқасының жылы|1643|1723|1731|1680','Ақтабан шұбырынды басталған жыл|1723|1710|1730|1756','1837–1847 жылдардағы көтеріліс басшысы|Кенесары Қасымұлы|Сырым Датұлы|Исатай Тайманұлы|Амангелді Иманов','Қазақ хрестоматиясын құрастырған ағартушы|Ыбырай Алтынсарин|Шоқан Уәлиханов|Абай Құнанбайұлы|Әлихан Бөкейхан','Алаш партиясы құрылған жыл|1917|1905|1920|1916',
+ 'Ботай мәдениеті таралған өңір|Солтүстік Қазақстан|Жетісу|Маңғыстау|Сырдария бойы','Есік қорғанынан табылған әйгілі олжа|Алтын адам|Тайқазан|Орхон жазуы|Беғазы кесенесі','Шығыс Қазақстандағы сақ ескерткіші|Берел|Ботай|Есік|Тамғалы','Андрон мәдениетінің дәуірі|Қола|Ерте темір|Неолит|Палеолит','Сақ патшайымы|Томирис|Бопай|Айғаным|Домалақ ана',
+ 'Қазақстан тәуелсіздігін жариялады|1991|1990|1992|1993','Теңге айналымға енгізілді|1993|1992|1995|1997','Қазақстан БҰҰ-ға қабылданды|1992|1993|1990|1995','Астана Алматыдан Ақмолаға көшірілді|1997|1995|1999|2001','Семей ядролық полигоны жабылды|1991|1989|1993|1996']
+ history.forEach((s,j)=>{let [q,r,...o]=s.split('|');add(q,[r],o,j>=15?'Тақырып: Тәуелсіздіктің алғашқы жылдары':j>=10?'Тақырып: Ежелгі Қазақстан':'')})
+ sid=4
+ const k=2+Math.floor(rand()*5)
+ num(`${k*1000} ₸ бағасы бар тауар 15% арзандады. Жаңа бағасы қанша теңге?`,850*k,'Бастапқы бағаны 0,85-ке көбейт.')
+ num(`Автобус ${k} сағатта ${60*k} км жүрді. Орташа жылдамдығы (км/сағ)?`,60,'v = s / t')
+ num('6, 11, 14, 17, 22 қатарының медианасы қандай?',14)
+ num('Кітапханада 8 үстел бар. Әр үстелге 4 оқушы отырса, тағы 7 оқушыға орын жетпейді. Барлығы қанша оқушы?',39)
+ num('Ені 6 м, ұзындығы 9 м бөлменің ауданы неше м²?',54)
+ num('3, 7, 15, 31 тізбегінде әр сан алдыңғысын екі еселеп, бірді қосу арқылы алынған. Келесі сан?',63)
+ num('Қорапта 6 қызыл, 4 көк шар бар. Кездейсоқ қызыл шар алу ықтималдығы неше пайыз?',60)
+ num('Карта масштабы 1:200 000. Картадағы 7 см шындықта неше км?',14)
+ num('Бірдей 5 дәптер 850 ₸ тұрады. Осындай 8 дәптердің бағасы қанша теңге?',1360)
+ num('Аружан 12, 15 және 21 есеп шығарды. Күніне орташа неше есеп?',16)
+ sid=5
+ const reading=[
+ ['Мектеп ауласына оқушылар екі бірдей түп қызанақ отырғызды. Бірі күн түсетін жерде, екіншісі көлеңкеде өсті. Екеуіне де бірдей су берді. Үш аптадан кейін күндегі өсімдік ертерек гүлдеді. Балалар қорытындыны тексеру үшін тәжірибені тағы бірнеше түппен қайталауды ұйғарды.',
+ 'Тәжірибеде не өзгертілді?|Жарық мөлшері|Су мөлшері|Өсімдік түрі|Бақылау ұзақтығы','Алғашқы нәтиже қандай?|Күндегі түп ерте гүлдеді|Екеуі қурады|Көлеңкедегі түп гүлдемеді|Екеуі бірдей гүлдеді','Тәжірибені неліктен қайталамақ?|Нәтиженің сенімділігін тексеру|Суды азайту|Тұқым сату|Уақыт үнемдеу'],
+ ['Ауыл кітапханасы сенбіде де ашыла бастады. Бұған жұмыс күндері қалада оқитын жастардың өтініші себеп болды. Алғашқы айда келушілер көбейді, бірақ кітап беру саны өзгермеді. Сауалнама жастардың көбі тыныш жерде бірге жоба жасау үшін келетінін көрсетті.',
+ 'Кестені өзгертуге кім бастама көтерді?|Жастар|Кітап сатушылар|Мұғалімдер|Ата-аналар','Қай көрсеткіш өзгермеді?|Берілген кітап саны|Келушілер саны|Жұмыс кестесі|Ашық күндер саны','Сауалнама қандай ақпарат берді?|Келу мақсаты|Кітап бағасы|Автобус уақыты|Жалақы мөлшері','Ең дәл тақырыпты таңда.|Кітапхана — ортақ жұмыс орны|Жаңа оқулықтар|Кітап жәрмеңкесі|Қаладағы көлік'],
+ ['Шебер шәкіртіне бірден жаңа домбыра жасауды тапсырмады. Алдымен ол ескі аспаптың үнін тыңдатып, қай тұсында дыбыс бәсеңдейтінін сұрады. Шәкірт бірнеше күннен соң ғана айырманы байқады. Сонда шебер: «Енді ағаш таңдауға болады», — деді.',
+ 'Шәкірт ең алдымен не істеді?|Ескі домбыраны тыңдады|Ағаш кесті|Жаңа аспап жасады|Ішек сатып алды','Шебер қандай қабілетті дамытты?|Дыбысты ажырату|Жылдам жазу|Нота жаттау|Сурет салу','Мәтіннің түйіні қандай?|Іске кіріспес бұрын байқауды үйрену керек|Ескі аспапты тастау керек|Ағаш түрі маңызды емес|Шеберлік бір күнде келеді']]
+ for(const [text,...qs] of reading)for(const s of qs){let [q,r,...o]=s.split('|');add(text+'\n\n'+q,[r],o)}
+ for(sid of run.pair){
+ if(sid===2){
+ for(let j=0;j<3;j++){
+ const a=k+j+1,b=a+3
+ if(j===2){
+ const ctx='Бақтың ұзындығы '+b+' м, ені '+a+' м. Тіктөртбұрышты бақтың бір шаршы метріне 3 көшет отырғызылады.\n\n'
+ num(ctx+'Ауданы неше шаршы метр?',a*b,'S = ab')
+ num(ctx+'Периметрі неше метр?',2*(a+b),'P = 2(a + b)')
+ num(ctx+'Барлығы қанша көшет қажет?',3*a*b,'N = 3S')
+ num(ctx+'Ені 2 метрге артса, ауданы қанша м²-ге артады?',2*b,'ΔS = 2b')
+ num(ctx+'Диагональ ұзындығының квадраты неге тең?',a*a+b*b,'d² = a² + b²')
+ }else{
+ num(`${a}x + ${b} = ${a*b+b}. x мәнін тап.`,b,'Тұрақты мүшені оң жаққа көшір.')
+ num(`x² − ${a+b}x + ${a*b} = 0 теңдеуінің кіші түбірі?`,a,'Виет теоремасын қолдан.')
+ num(`a₁ = ${a}, d = ${b}. Арифметикалық прогрессияның 8-мүшесі?`,a+7*b,'a₈ = a₁ + 7d')
+ num(`log₂ ${2**a} мәнін есепте.`,a)
+ num(`f(x) = x³ + ${a}x. f′(${b}) мәні?`,3*b*b+a,'f′(x) = 3x² + '+a)
+ }
+ num(`0-ден ${a}-ге дейін 2x функциясының анықталған интегралы?`,a*a)
+ num(`(${a}, ${b}) және (3, −2) векторларының скаляр көбейтіндісі?`,3*a-2*b)
+ num(`Катеттері ${a*3} және ${a*4} болатын тікбұрышты үшбұрыштың гипотенузасы?`,a*5)
+ num(`Радиусы ${a} шеңбердің ұзындығын π-ге бөлгенде не шығады?`,2*a)
+ num(`${b} адамнан екі адамды неше тәсілмен таңдауға болады?`,b*(b-1)/2)
+ }
+ for(let a=2;a<7;a++)add(`Сәйкестендір: x = ${a}\nА. x² + 1\nB. x³ − 1`,[a*a+1,a**3-1],[a*a,a**3], '',true)
+ for(let a=2;a<7;a++)add(`x² − ${a*a} = 0 теңдеуінің барлық түбірлерін белгіле.`,[-a,a],[0,1,a+1,-a-1])
+ continue
+ }
+ const groups=banks[sid].split('\n').map(row=>{let [name,...pairs]=row.split('|');return {name,items:pairs.map(x=>[x.slice(0,x.indexOf('=')),x.slice(x.indexOf('=')+1)])}})
+ const pool=groups.flatMap(g=>g.items.map(x=>x[1]))
+ for(const [j,g] of groups.entries()){
+ for(const [z,[key,val]] of g.items.entries()){
+ if(sid===1&&j===3){
+ const sql=['SELECT','INSERT','UPDATE','DELETE','CREATE TABLE']
+ const actions=['Students кестесінен аты мен бағасын шығару','Students кестесіне жаңа оқушы енгізу','Тіркелген оқушының бағасын өзгерту','Мектептен шыққан оқушының жолын жою','Оқушылар үшін жаңа кесте жасау']
+ add(actions[z]+' үшін қандай SQL командасы қажет?', [sql[z]],sql);continue
+ }
+ if(sid===1&&j===4){
+ const context='Мектеп желісі. Компьютерлер IP мекенжайын автоматты алады. Оқушылар домен арқылы веб-сайтты ашады, пошта жібереді және серверге файл көшіреді.'
+ add(context+'\n\n'+key+' үшін қай хаттама қолданылады?',[val],g.items.map(x=>x[1]));continue
+ }
+ if(sid===1&&j===1){
+ const program=['len("ORLEU")','int(7.99)','max([4, 12, 3])','sum(range(1, 5))','sorted([6, 3, 5])[1]']
+ num('Python: print('+program[z]+')',[5,7,12,10,5][z],['Жолда бес таңба бар.','Бөлшек бөлігі алынып тасталады.','Ең үлкені — 12.','1 + 2 + 3 + 4 = 10.','[3, 5, 6] тізіміндегі 1 индексі — 5.'][z]);continue
+ }
+ if(sid===1&&j===5){
+ const v=k+z+2
+ num([`Python: print(${v} // 2)`,`Екілік ${v.toString(2)} санының ондық мәні?`,`${v} байтта неше бит бар?`,`Python: len(range(2, ${v}))`,`${v} бит арқылы неше түрлі код құруға болады?`][z],[Math.floor(v/2),v,v*8,v-2,2**v][z]);continue
+ }
+ add(g.name+' · '+key,[val],g.items.map(x=>x[1]))
+ }}
+ for(const g of groups.slice(0,5)){
+ const [a,b,d,e]=mix(g.items)
+ add(g.name+' · Сәйкестендір\nA. '+a[0]+'\nB. '+b[0],[a[1],b[1]],[d[1],e[1]],'',true)
+ }
+ for(const g of groups.slice(1)){
+ const [a,b]=mix(g.items)
+ add('Екі дұрыс жауапты белгіле: '+a[0]+' / '+b[0],[a[1],b[1]],pool)
+ }
+ }
+ return list
+}
+const points=(q,a=[])=>q.match?q.right.filter((x,j)=>a[j]===x).length:q.max===1?Number(a[0]===q.right[0]):Math.max(0,2-q.right.filter(x=>!a.includes(x)).length-a.filter(x=>!q.right.includes(x)).length)
+const examKey=()=>'orleu.full.v1.'+me.id
+const examRead=()=>JSON.parse(localStorage[examKey()]||'null')
+const examSave=r=>localStorage[examKey()]=JSON.stringify(r)
+let customPair
+const examPair=()=>{const ids=state.courses.map(x=>x.sid||x.id);return !cur&&pairs.find(p=>p.every(x=>ids.includes(x)))||customPair||valid(chosen)&&chosen||[2,1]}
+const examNames=p=>[3,4,5,...p]
+const examDone=r=>Object.entries(r.answers).filter(([i,a])=>a.filter(Boolean).length===(i>=40&&(+i-40)%40>=30?2:1)).length
+const splitExam=[0,20,30,40,80,120]
+function examReview(r,errors=false){
+ return join(examQuestions(r).map((q,j)=>{
+ const ans=r.answers[j]||[],v=points(q,ans)
+ if(errors&&v===q.max)return ''
+ return `<details><summary>${j+1}. ${sub(q.sid)} · ${v}/${q.max}</summary><p class="text">${esc(q.title)}</p><p>${t('Жауабың|Твой ответ|Your answer')} · ${esc(ans.join(', ')||'—')}</p><strong>${t('Дұрыс жауап|Верный ответ|Correct answer')} · ${esc(q.right.join(', '))}</strong><p>${esc(q.note)}</p></details>`
+ }))
+}
+function examScreen(){
+ const r=examRead(),pair=r?.pair||examPair(),ids=examNames(pair)
+ const qs=r?examQuestions(r):[],score=j=>qs.slice(splitExam[j],splitExam[j+1]).reduce((s,q,i)=>s+points(q,r.answers[splitExam[j]+i]),0)
+ if(!r||r.finished){
+ const total=ids.reduce((s,x,j)=>s+score(j),0)
+ const pairPick=!r&&(cur||!state.courses.some(g=>[1,2,6,7,8,9,10,11,12,13,14,15,16].includes(g.sid||g.id)))?'<select id="pairPick">'+pairs.map((p,i)=>'<option value="'+i+'" '+(pair.every(x=>p.includes(x))?'selected':'')+'>'+p.map(sub).join(' + ')+'</option>').join('')+'</select>':''
+ return `${pairPick}<div class="welcomeBand"><div><small>ORLEU / ҰБТ · Қазақша</small><h1>${r?total+' / 140':n('mock')}</h1><p>120 ${t('сұрақ|вопросов|questions')} · 140 ${t('балл|баллов|points')} · 240 min</p>${btn('untStart',r?t('Қайта тапсыру|Пройти ещё раз|Try again'):n('start'),'white')}</div>${ring(r?pct(total,140):0,'')}</div>${panel(join(ids.map((x,j)=>`<div class="item"><span class="glyph">${icon(symbols[x-1])}</span><span class="grow">${sub(x)}<small>${splitExam[j+1]-splitExam[j]} ${t('сұрақ|вопросов|questions')}</small></span>${r?score(j)+' / ':''}${[20,10,10,50,50][j]} ${t('балл|баллов|points')}</div>`)))}${r?panel('<h3>'+n('errors')+'</h3>'+examReview(r)):''}`
+ }
+ const i=r.index,q=qs[i],a=r.answers[i]||[],j=ids.indexOf(q.sid)
+ const options=slot=>`<div class="answerGrid">${join(q.opts.map((v,k)=>btn('untPick:'+k+':'+slot,letters[k]+'. '+esc(v),(q.match?a[slot]===v:a.includes(v))?'selected':'')))}</div>`
+ return panel(`<div class="row"><h3>${examDone(r)} / 120</h3><strong id="untTime"></strong>${btn('untEnd',t('Аяқтау|Завершить|Finish'),'plain')}</div>${progress(pct(examDone(r),120))}
+ <div class="actions examTabs">${join(ids.map((x,z)=>btn('untGo:'+splitExam[z],sub(x),j===z?'btn':'plain')))}</div>
+ <div class="numbers">${join(qs.map((l,k)=>l.sid===q.sid?btn('untGo:'+k,k+1,k===i?'btn':r.answers[k]?.some(Boolean)?'selected':''):'') )}</div><p>№ ${i+1} · ${q.max} ${t('балл|'+(q.max===1?'балл':'балла')+'|pt')}</p><h3 class="text">${esc(q.title)}</h3>
+ ${q.match?'<p>A</p>'+options(0)+'<p>B</p>'+options(1):options(0)}
+ <div class="row">${btn('untGo:'+Math.max(0,i-1),icon('arrow-left'),'plain')}${i===119?btn('untEnd',t('Аяқтау|Завершить|Finish')):btn('untGo:'+(i+1),t('Келесі|Далее|Next')+arr)}</div>`)
+}
+function examAction(a,i,el){
+ let r=examRead()
+ if(a==='untStart'&&r?.finished)return modal(n('mock'),'<p>'+t('Жаңа сынақ алдыңғы нәтижені ауыстырады.|Новая попытка заменит прошлый результат и разбор ошибок.|A new attempt replaces the previous result and review.')+'</p>'+btn('untFresh',n('start')))
+ if(a==='untFresh')dlg.close()
+ if(a==='untStart'||a==='untFresh')r={seed:Date.now()>>>0,pair:examPair(),index:0,answers:{},end:Date.now()+14400000}
+ else if(!r||r.finished)return
+ else if(Date.now()>=r.end){examTick();return}
+ else if(a==='untEnd')return modal(n('mock'),'<p>'+examDone(r)+' / 120</p>'+btn('untConfirm',t('Нәтижені көру|Завершить и узнать результат|Finish and see result')))
+ else if(a==='untConfirm'){dlg.close();r.finished=true}
+ else if(a==='untGo')r.index=i
+ else if(a==='untPick'){
+ const q=examQuestions(r)[r.index],v=q.opts[i],ans=r.answers[r.index]||[]
+ if(q.match){ans[+el.dataset.a.split(':')[2]]=v;r.answers[r.index]=ans}
+ else if(q.max===1)r.answers[r.index]=[v]
+ else if(ans.length===2&&!ans.includes(v))return toast(t('Екі жауапты таңда|Сначала сними один из двух ответов|Unselect an answer first'))
+ else r.answers[r.index]=ans.includes(v)?ans.filter(x=>x!==v):[...ans,v]
+ }
+ examSave(r);render();if(a==='untGo')document.querySelector('.numbers')?.scrollIntoView({block:'nearest'})
+}
+function examTick(){
+ if(!me)return
+ const r=examRead()
+ if(!r||r.finished)return
+ if(Date.now()>=r.end){r.finished=true;examSave(r);if(tab==='mock'){dlg.close();render()}return}
+ if($('#untTime'))$('#untTime').textContent=new Date(r.end-Date.now()).toISOString().slice(11,19)
+}
 
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('dialog')
 let lang=Number(localStorage.lang||0),state={},tab='home',cid=0,c,cur,me,ls=[],work=[],people=[],week=1,peer=0,pending=0,toastTimer
@@ -95,7 +519,7 @@ const subjects=['Информатика|Информатика|Computer science'
 const kinds=['Теория','Видео','Тест','Үй жұмысы','СТ','Айлық тест','Сынақ ҰБТ','Материал','Қатемен жұмыс','LIVE','Практика'],kind=k=>t(['Теория|Теория|Theory','Видео|Видео|Video','Квиз|Квиз|Quiz','Үй жұмысы|Домашняя работа|Homework','Сынақ тесті|Недельный тест|Weekly test','Айлық тест|Месячный тест|Monthly test',names.mock,'Материал|Материал|Reading',names.errors,'LIVE','Практика|Практика|Practice'][kinds.indexOf(k)]||k)
 const fmt=d=>d?new Date(d).toLocaleString(['ru-KZ','ru-RU','en-GB'][lang],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'
 function toast(s){$('#toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',3600)}
-function modal(title,html){dlg.innerHTML=`<div class="row"><h2>${title}</h2>${btn('close','×','close')}</div>${html}`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function modal(title,html){dlg.innerHTML=`<div class="row"><h2>${title}</h2>${btn('close','×','close')}</div>${html}`;enhance(dlg);if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 const field=(k,type='text',val='',attr='required',title=n(k))=>`<label>${title}${type==='area'?`<textarea name="${k}" ${attr}>${esc(val)}</textarea>`:`<input type="${type}" name="${k}" value="${esc(val)}" ${attr}>`}</label>`
 const form=(a,html,title=n('save'))=>`<form data-action="${a}">${html}<button class="btn">${title}</button><small role="alert"></small></form>`
 const call=localCall
@@ -156,13 +580,6 @@ document.addEventListener('keydown',e=>{
  languageMenu(true,menu.hidden&&e.key.startsWith('Arrow')?lang:target)
 })
 window.addEventListener('resize',()=>{if($('#languages')?.hidden===false)languageMenu(false)})
-function auth(a){
- const users=JSON.parse(localStorage.ORLEU_v1||'{}').users||[]
- const note='<p>'+t('Деректер осы браузерде ғана сақталады. Бүркеншік ат қолдан.|Данные сохраняются только в этом браузере. Используй псевдоним.|Data stays in this browser. Use a nickname.')+'</p>'
- const profiles=users.filter(x=>x.id>2).map(u=>'<button class="item" data-local="'+Number(u.id)+'">'+esc(u.name)+'</button>').join('')
- const choices='<div class="duo"><button class="btn" data-local="student">'+n('student')+'</button><button class="btn" data-local="curator">'+n('curator')+'</button></div>'+profiles
- modal(n(a),note+(a==='login'?choices:form('register',field('name','text','','required minlength=2 maxlength=45',t('Бүркеншік ат|Псевдоним|Nickname')),n(a)))+B(a==='register'?'login':'register','link'))
-}
 const arr=icon('arrow-right'),price='55 000 ₸',sub=i=>t(subjects[i-1])
 const fixed=[3,4,5],valid=a=>a.length===2&&pairs.some(p=>p.every(i=>a.includes(i)))
 let chosen=JSON.parse(localStorage.orleuPair||'[]')
@@ -275,7 +692,7 @@ function landing(){return `<div class="wrap"><header>${logo}<nav><a href="#benef
  <section class="launch"><div class="pitch"><span>${icon('graduation-cap')} ORLEU / ${t('ҰБТ|ЕНТ|UNT')} 2027</span>
  <h1>${t('Бес пән.|Пять предметов.|Five subjects.')}<br><span>${t('Бір мақсат.|Одна цель.|One goal.')}</span></h1>
  <p>${t('ҰБТ-ға дайындал. Екі бейіндік пәнді таңда, сабақтарды көр және сынақ тесттерімен біліміңді тексер.|Готовься к ЕНТ. Выбери два профильных предмета, смотри уроки и проверяй себя на пробных тестах.|Prepare for the UNT. Pick two profile subjects, watch lessons and take practice tests.')}</p>
- <div class="actions"><a class="white" href="#catalog">${chooseText()} ${arr}</a>${btn('sample:3',icon('play-circle')+t('Сабақты көру|Смотреть урок|Watch lesson'),'watch')}</div></div>${orbit()}</section>
+ <div class="actions"><a class="white" href="#catalog">${chooseText()} ${arr}</a></div></div>${orbit()}</section>
  ${overview()}
  <section id="catalog"><h2>${t('Пәндер каталогы|Каталог предметов|Subject catalog')}</h2>${catalog()}</section>
  ${reviewCards()}${janClock()}
@@ -289,7 +706,7 @@ const courseName=x=>x.sid||x.id<=16?sub(x.sid||x.id):esc(x.title)
 const empty=()=>`<p>${n('empty')}</p>`,list=a=>a.length?join(a):empty(),panel=s=>`<div class="panel">${s}</div>`
 const item=(a,title,desc='',right='',ic='book-open')=>btn(a,`<span class="glyph">${icon(ic)}</span><span class="grow"><b>${title}</b><small>${desc}</small></span><strong>${right}</strong>${icon('caret-right')}`,'item')
 const lessonList=a=>list(a.map(l=>item('lesson:'+l.id,esc(l.title),kind(l.kind)+' · '+fmt(l.deadline),cur?work.filter(w=>w.lid===l.id).length+'/'+people.length:mine(l)?mine(l).score===null?n('wait'):mine(l).score+'%':'',l.quiz?'exam':l.kind==='Видео'?'play-circle':'book-open')))
-const weeks=()=>`<select id="week">${join([...new Set(ls.map(l=>l.month*10+l.week))].map(k=>`<option value="${k}" ${week===k?'selected':''}>${Math.floor(k/10)} ${n('month')} · ${k%10} ${n('week')}</option>`))}</select>`
+const weeks=()=>weekControls()
 function streak(){let d=new Set(state.courses.flatMap(x=>x.work.filter(w=>w.uid===me.id).map(w=>new Date(w.submitted).toDateString()))),k=0,now=new Date();if(!d.has(now.toDateString()))now.setDate(now.getDate()-1);while(d.has(now.toDateString())){k++;now.setDate(now.getDate()-1)}return k}
 function stats(u){const a=ls.filter(l=>l.month*10+l.week===week),b=a.map(l=>mine(l,u)).filter(Boolean);return {done:b.length,total:a.length,points:b.reduce((s,w)=>s+w.score,0),missing:a.filter(l=>!mine(l,u))}}
 function board(u){return join([...new Set(ls.map(l=>l.month*10+l.week))].map(k=>{let a=ls.filter(l=>l.month*10+l.week===k),p=pct(work.filter(w=>a.some(l=>l.id===w.lid)&&(!u||w.uid===u)).length,a.length*(u?1:people.length));return `<div class="bar"><div class="row">${Math.floor(k/10)} ${n('month')} · ${k%10} ${n('week')}<b>${p}%</b></div>${progress(p)}</div>`}))}
@@ -298,30 +715,24 @@ const quizTypes=['Тест','СТ','Айлық тест'],letters='ABCDEFGH'
 function content(){
  const all=state.courses,active=ls.filter(l=>!mine(l)),pendingReview=work.filter(w=>w.score===null),p=pct(own().length,ls.length)
  if(me.id===2&&typeof initial!=='undefined'&&!valid(chosen)&&['home','courses'].includes(tab))return catalog()
- if(tab==='profile')return panel(form('profile',field('name','text',me.name,'required minlength=2')+'<p>'+esc(me.email)+'</p>'+(cur?'':field('exam','datetime-local',state.exam||'',''))))
- if(tab==='courses'||tab==='groups'||!c&&tab!=='ai')return panel(`<div class="actions">${cur?B('create'):B('join')+(me.id===2&&typeof initial!=='undefined'?btn('buy',chooseText(),'plain'):B('buy','plain'))}</div>${list(all.map(x=>item('course:'+x.id,courseName(x),esc(x.teacher)+' · '+x.lessons.length,x.arch?n('archive'):'','books')))}${!cur?join(state.orders.filter(o=>!o.status).map(o=>'<p>'+packName(o)+' · '+n('wait')+'</p>')):''}`)
+ if(tab==='profile')return profileView()
+ if(tab==='news'&&(!cur||c))return feed(true)
+ if(tab==='mock')return examScreen()
+ if(tab==='errors')return errorsView()
+ if(tab==='awards')return medals()
+ if(tab==='calendar')return calendarView()
+ if(!c&&!cur&&tab==='home')return courseCards()+(state.orders?.length?'':catalog())
+ if(tab==='courses'||tab==='groups'||!c&&tab!=='ai')return courseCards()
  if(tab==='ai')return panel(`<h3>${icon('sparkle')} ORLEU AI</h3><p>${t('Сұрақ қой. Мысалы, дискриминант қалай есептеледі?|Задай вопрос, например «Как найти дискриминант?»|Ask a question, such as “How do I find the discriminant?”')}</p><div id="answer"></div>${form('ask',field('question','area','','required minlength=2 maxlength=900'),n('send'))}`)
- if(tab==='home'){
- let first=active[0]
- return `<h1>${t('Сәлем|Привет|Hello')}, ${esc(me.name.split(' ')[0])}!</h1>
- <div class="banner"><small>${cur?n('groups'):n('courses')} / ${courseName(c)}</small><h2>${cur?n('review'):first?esc(first.title):n('done')}</h2>
- ${cur?btn('review',n('wait')+' · '+pendingReview.length+arr,'white'):first?btn('lesson:'+first.id,kind(first.kind)+arr,'white'):B('stats','white')}<b>${c.id===2?'π':'{ }'}</b></div>
- ${metrics(cur?[[names.students,people.length,'users'],[names.done,pct(work.length,people.length*ls.length)+'%','check-circle'],[names.orders,c.orders.filter(o=>!o.status).length,'shopping-cart']]:[[names.done,p+'%','check-circle'],['Күн қатарынан|Дней подряд|Day streak',streak(),'fire'],['Қаңтар ҰБТ|Январское ЕНТ|January UNT',btn('profile',state.exam?'<span id="count"></span>':t('Күнді таңдау|Указать дату|Set date'),'link'),'calendar']])}
- <div class="columns">${panel('<div class="row"><h3>'+n(cur?'students':'tasks')+'</h3>'+btn(cur?'students':'tasks',arr,'link')+'</div>'+(cur?studentList(people.slice(0,4)):lessonList(active.slice(0,4))))}${panel('<h3>'+n('stats')+'</h3>'+board(cur?0:me.id))}</div>`}
+ if(tab==='home')return homeView(active,pendingReview,p)
  if(tab==='students')return panel(weeks()+studentList(people))
- if(tab==='calendar')return panel(lessonList(ls.filter(l=>l.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline))))
- if(tab==='tasks'||tab==='test'||tab==='mock'){
- const a=ls.filter(l=>tab==='tasks'||(tab==='test'?quizTypes.includes(l.kind):l.kind==='Сынақ ҰБТ'))
- return panel((tab==='tasks'?`<div class="row">${weeks()}${cur?B('add'):''}</div>`:'')+lessonList(a.filter(l=>tab!=='tasks'||l.month*10+l.week===week)))}
- if(tab==='errors')return panel(list(own().filter(w=>lesson(w.lid).quiz&&w.score<100).map(w=>item('lesson:'+w.lid,esc(lesson(w.lid).title),kind(lesson(w.lid).kind),w.score+'%','target'))))
- if(tab==='awards')return metrics([['Алғашқы сабақ|Первый урок|First lesson',own().length],['Үздік нәтиже|Идеальный тест|Perfect quiz',own().some(w=>lesson(w.lid).quiz&&w.score===100)],['3 күн қатарынан|3 дня подряд|3 day streak',streak()>=3]].map(([k,v])=>[k,icon(v?'trophy':'lock'),v?'check-circle':'clock']))
- if(tab==='stats')return panel('<h3>'+n('done')+'</h3>'+board(cur?0:me.id)+(cur?'<div class="row"><h3>'+n('missing')+'</h3>'+weeks()+'</div>'+studentList(people.filter(x=>stats(x.id).missing.length)):lessonList(ls.filter(l=>mine(l)))))
- if(tab==='rank')return panel(weeks()+list(people.map(x=>({...x,...stats(x.id)})).sort((a,b)=>b.points-a.points).map((x,i)=>`<div class="item"><em>${i+1}</em><b class="grow">${esc(x.name)}</b>${x.points} ${n('score')}</div>`)))
+
+ if(tab==='tasks'||tab==='test')return studyList()
+ if(tab==='stats')return analytics()
+ if(tab==='rank')return ranking()
  if(tab==='review')return panel(list([...work].filter(w=>!lesson(w.lid).quiz&&['Үй жұмысы','Практика','Қатемен жұмыс'].includes(lesson(w.lid).kind)).sort((a,b)=>Number(a.score!==null)-Number(b.score!==null)).map(w=>item('reviewOne:'+w.lid+':'+w.uid,person(w.uid),esc(lesson(w.lid).title),w.score??n('wait'),'pencil'))))
  if(tab==='orders')return panel(list(c.orders.map(o=>`<div class="item"><div class="grow">${esc(o.name)}<small>${packName(o)} · ${price} × 6</small></div>${o.status?n('done'):btn('approve:'+o.uid,t('Төлемді растау|Подтвердить оплату|Confirm payment'))}</div>`)))
- if(tab==='chat'||tab==='news'){
- let news=tab==='news'
- return panel((cur&&!news?`<select id="peer">${join(people.map(x=>`<option value="${x.id}" ${peer===x.id?'selected':''}>${esc(x.name)}</option>`))}</select>`:'')+list(c.messages.filter(x=>news?x.peer===0:x.peer&&(!cur||x.peer===peer||x.sender===peer)).map(x=>`<div class="bubble ${x.sender===me.id?'my':''}"><small>${esc(x.name)} · ${fmt(x.created)}</small>${esc(x.body)}</div>`))+(news&&!cur?lessonList(ls.filter(l=>mine(l)?.note||!mine(l)&&l.deadline).slice(0,8)):!news&&cur&&!peer?'':form('send',field('message','area','','required maxlength=3000'),n('send'))))}
+ if(tab==='chat')return feed(false)
  return ''
 }
 function studentList(a){return list(a.map(x=>{let r=stats(x.id);return item('student:'+x.id,esc(x.name),r.done+' / '+r.total,pct(r.done,r.total)+'%','user')}))}
@@ -329,15 +740,16 @@ function render(){
  document.documentElement.lang=['kk','ru','en'][lang];document.body.className=localStorage.dark==='1'?'dark':''
  chartObserver.disconnect();if(!me){app.classList.remove('paused');app.innerHTML=landing();updateJan();document.querySelectorAll('.motion').forEach(x=>chartObserver.observe(x));return}
  document.body.classList.add('desk')
+ if(!cur&&me.id!==2&&state.orders?.some(o=>o.ids))chosen=state.orders.find(o=>o.ids).ids.slice(3)
  c=state.courses.find(x=>x.id===cid)||state.courses[0];cid=c?.id||0;ls=c?.lessons||[];work=c?.work||[];people=c?.people||[]
  if(!ls.some(l=>l.month*10+l.week===week))week=ls.length?ls[0].month*10+ls[0].week:11
  if(!people.some(x=>x.id===peer))peer=people[0]?.id||0
  let hide=cur?['courses','errors','awards','ai']:['groups','students','review','orders']
  app.innerHTML=`<aside>${logo}${join(Object.keys(menu).filter(k=>!hide.includes(k)).map(k=>btn(k,label(names[k],menu[k]),tab===k?'nav active':'nav')))}</aside>
- <main><header>${btn('menu',icon('list'),'plain mobile')}<b>${n(tab)}</b><div class="actions">${tools()}${btn('refresh',icon('arrows-clockwise'),'plain')}${btn('profile',esc(me.name[0]),'avatar')}</div></header>
- <div class="inside"><div class="row">${c?`<select id="cid">${join(state.courses.map(x=>`<option value="${x.id}" ${x.id===cid?'selected':''}>${courseName(x)}${x.arch?' · '+n('archive'):''}</option>`))}</select>`:''}
+ <main><header>${btn('menu',icon('list'),'plain mobile')}<b>${n(tab)}</b><div class="actions">${tools()}${btn('refresh',icon('arrows-clockwise'),'plain')}${btn('profile',avatar(),'avatar')}</div></header>
+ <div class="inside"><div class="row courseTools" ${["news","profile","courses","groups","mock","ai","awards"].includes(tab)?"hidden":""}>${c?`<select id="cid">${join(state.courses.map(x=>`<option value="${x.id}" ${x.id===cid?'selected':''}>${courseName(x)}${x.arch?' · '+n('archive'):''}</option>`))}</select>`:''}
  ${cur&&c?`<div class="actions"><small>${n('code')} · ${c.code}</small>${B('archive','plain')}${B('add')}</div>`:''}</div>${content()}</div></main>`
- tick()
+ enhance(app);tick()
 }
 function edit(l){
  const k=l?.kind||kinds[0]
@@ -357,7 +769,7 @@ function show(l){
  modal(esc(l.title),body);tick()
 }
 function tick(){
- updateJan()
+ updateJan();examTick()
  const k=$('#count'),m=$('#timer')
  if(k){let d=Math.max(0,(Date.parse(state.exam)-Date.now())/1000);k.textContent=Math.floor(d/86400)+t(' күн | дн. | d ')+new Date(d*1000).toISOString().slice(11,19)}
  if(m&&dlg.open){let d=Math.max(0,+m.dataset.end-Date.now());m.textContent=new Date(d).toISOString().slice(14,19);if(!d&&!m.dataset.sent){m.dataset.sent=1;m.closest('form').requestSubmit()}}
@@ -394,7 +806,10 @@ function updatePair(a){
 
 document.addEventListener('change',e=>{
  let x=e.target,v=+x.value
- if(x.id==='cid'){cid=v;week=11}
+ if(x.id==='uploadFace')return uploadFace(x)
+ if(x.id==='pairPick'){customPair=pairs[v];render();return}
+ if(x.id==='mo'){week=v*10+ls.find(l=>l.month===v).week}
+ else if(x.id==='cid'){cid=v;week=11}
  else if(x.id==='peer')peer=v
  else if(x.id==='week')week=v
  else if(x.name==='role'){ $('#invite').hidden=x.value!=='curator';return }
@@ -409,6 +824,7 @@ document.addEventListener('click',async e=>{
  e.preventDefault()
  const [a,id,u]=el.dataset.a.split(':'),i=+id
  try{
+ if(studioAction(a,id,i,el))return
  if(a==='pauseMotion'){
  const paused=app.classList.toggle('paused')
  el.innerHTML=icon(paused?'play':'pause')
@@ -419,13 +835,14 @@ document.addEventListener('click',async e=>{
  if(a==='home'&&!me){window.scrollTo(0,0);return}
  if(a==='close'){pending=0;return dlg.close()}
  if(a==='theme'){localStorage.dark=localStorage.dark==='1'?'0':'1';return render()}
- if(a==='login'||a==='register')return auth(a)
+ if(a==='login'||a==='register'){if(!dlg.open)pending=0;return auth(a)}
  if(a!=='menu')$('aside')?.classList.remove('visible');if(a==='menu')return $('aside').classList.toggle('visible')
  if(a==='sample')return sample(i,u===undefined?undefined:+u)
  if(a==='pick'&&el.disabled)return
  if(a==='pick')return updatePair(chosen.includes(i)?chosen.filter(x=>x!==i):[...chosen,i])
  if(a==='resetPair')return updatePair([])
  if(a==='changePair'){if(me)return modal(n('catalog'),catalog());dlg.close();return $('#catalog').scrollIntoView()}
+ if(a==='buy'&&me&&state.orders?.some(o=>o.ids)){const o=state.orders.find(o=>o.ids);return modal(n('orders'),'<p>'+packName(o)+'</p>'+terms()+n(o.status?'done':'wait'))}
  if(a==='buy'&&me&&!state.orders?.some(o=>o.ids))return modal(n('catalog'),catalog())
  if(a==='checkout'||a==='buy')return subject()
  if(a==='order'&&!me){pending=i;return auth('register')}
@@ -438,17 +855,18 @@ document.addEventListener('click',async e=>{
  if(a==='student'){let s=stats(i);return modal(person(i),`<h3>${n('report')}</h3><p>${t('Сәлеметсіз бе!|Здравствуйте!|Hello!')} ${person(i)} · ${courseName(c)} · ${week%10} ${n('week')}. ${n('done')} · ${s.done}/${s.total} (${pct(s.done,s.total)}%). ${n('score')} · ${s.points}. ${n('missing')} · ${s.missing.map(l=>esc(l.title)).join(', ')||'—'}.</p>${btn('print','PDF / '+t('Басып шығару|Печать|Print'))}${board(i)}`)}
  if(a==='print')return window.print()
  dlg.close()
- if(['exit','archive','order','refresh'].includes(a)){if(a!=='refresh')await call(a==='exit'?'logout':a,{cid:i||cid,pair:chosen});if(a==='exit'){pending=0;cid=0;tab='home'}if(a==='order')tab='courses';await sync();if(a==='order')toast(n('wait'));return}
+ if(['exit','archive','order','refresh'].includes(a)){if(a!=='refresh')await call(a==='exit'?'logout':a,{cid:i||cid,pair:chosen});if(a==='exit'){customPair=null;chosen=JSON.parse(localStorage.orleuPair||'[]');week=11;peer=0;day=new Date();pending=0;cid=0;tab='home'}if(a==='order')tab='courses';await sync();if(a==='order')toast(n('wait'));return}
  if(a==='course'){cid=i;tab='tasks';week=11}else tab=a
  render();window.scrollTo(0,0)
  }catch(err){toast(err.message)}
 })
 document.addEventListener('submit',async e=>{
  e.preventDefault()
- let f=e.target,[a,id,u]=f.dataset.action.split(':'),b=Object.fromEntries(new FormData(f)),button=f.querySelector('button')
+ let f=e.target,[a,id,u]=f.dataset.action.split(':'),b=Object.fromEntries(new FormData(f)),button=f.querySelector('button:not([type=button])')
  if(button.disabled)return
  button.disabled=true
  try{
+ prepareFields(a,b)
  if(b.deadline)b.deadline=new Date(b.deadline).toISOString()
  let v=await call(a,{...b,pack:a==='approve'&&!!c.orders.find(o=>o.uid===+id&&!o.status)?.ids,lang,lid:+id,uid:a==='approve'?+id:+u,peer:tab==='news'?0:peer})
  if(a==='ask'){$('#answer').innerHTML='<p class="text">'+(v.local?t('Курс материалдары · |Материалы курса · |Course material · '):'')+esc(v.answer||t('Тақырыпты нақтыла. Мысалы, Python немесе пайыз.|Уточни тему, например Python или проценты.|Try a topic such as Python or percentages.'))+'</p>';return}
